@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TUYISENGE Jean Chrisostom - Immersive 3D Portfolio</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="index.css">
+  <!-- External Icon Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Inline CSS -->
+  <style>
+    :root {
+        /* Cyber Nature Dark Theme Palette */
+        --bg-dark: #05080c;
+        --primary: #10b981; /* Emerald tech-leaf green */
+        --primary-glow: rgba(16, 185, 129, 0.4);
+        --secondary: #06b6d4; /* Cyber cyan */
+        --secondary-glow: rgba(6, 182, 212, 0.4);
+        --accent: #f59e0b; /* Amber energy core */
+        --accent-glow: rgba(245, 158, 11, 0.4);
+        
+        --text-white: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-dark: #475569;
+        
+        /* Glassmorphism styling */
+        --glass-bg: rgba(10, 16, 26, 0.7);
+        --glass-border: rgba(16, 185, 129, 0.15);
+        --glass-border-focus: rgba(6, 182, 212, 0.5);
+        --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        
+        /* Transition presets */
+        --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-normal: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-slow: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-white);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    /* Fullscreen WebGL Canvas */
+    #webgl-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        pointer-events: auto; /* Allow dragging & hovering the 3D scene */
+    }
+    /* Container spacing */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        position: relative;
+        width: 100%;
+    }
+    /* Scroll Container */
+    #scroll-container {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        pointer-events: none; /* Fall-through mouse events to 3D canvas */
+    }
+    /* Transparent Header & Logo */
+    header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 1.5rem 0;
+        z-index: 999;
+        backdrop-filter: blur(8px);
+        background: rgba(5, 8, 12, 0.4);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: background var(--transition-normal), border var(--transition-normal);
+        pointer-events: auto;
+    }
+    header.scrolled {
+        background: rgba(5, 8, 12, 0.85);
+        border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+        backdrop-filter: blur(20px);
+    }
+    .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: auto;
+    }
+    .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .mobile-menu-btn {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--glass-border);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-white);
+        font-size: 1.2rem;
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .mobile-menu-btn:hover {
+        background: var(--primary);
+        box-shadow: 0 0 15px var(--primary-glow);
+        transform: scale(1.05);
+    }
+    .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        pointer-events: auto;
+    }
+    .logo-image {
+        height: 50px;
+        width: auto;
+        border-radius: 12px;
+        transition: transform var(--transition-normal);
+    }
+    .logo-container:hover .logo-image {
+        transform: rotate(5deg) scale(1.1);
+    }
+    .logo-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-decoration: none;
+        letter-spacing: 1px;
+    }
+    /* Nav links styling */
+    .nav-links {
+        display: flex;
+        gap: 1rem;
+        list-style: none;
+    }
+    .nav-links a {
+        color: var(--text-white);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        transition: all var(--transition-fast);
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        pointer-events: auto;
+    }
+    .nav-links a:hover {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+    .nav-links a.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: var(--bg-dark);
+        font-weight: 700;
+        border-color: transparent;
+        box-shadow: 0 4px 20px var(--primary-glow);
+    }
+    /* Glassmorphic Panel Design */
+    .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        box-shadow: var(--glass-shadow);
+        transition: border var(--transition-normal), box-shadow var(--transition-normal);
+    }
+    .glass:hover {
+        border-color: rgba(16, 185, 129, 0.35);
+        box-shadow: 0 20px 50px rgba(16, 185, 129, 0.1);
+    }
+    /* Sections - layout mapping */
+    .hero-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding-top: 8rem;
+        box-sizing: border-box;
+    }
+    .panel-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding: 6rem 0;
+        box-sizing: border-box;
+    }
+    /* Staggered Floating Cards */
+    .panel-card {
+        width: 60%;
+        padding: 3rem;
+        pointer-events: auto; /* Restore interactivity */
+        transition: transform var(--transition-normal), opacity var(--transition-normal);
+        opacity: 0.1;
+        transform: translateY(40px);
+    }
+    /* active panel visible state */
+    .panel-card.active-card {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .float-left {
+        margin-right: auto;
+    }
+    .float-right {
+        margin-left: auto;
+    }
+    /* Section Title styling */
+    .section-title {
+        font-size: 2.8rem;
+        margin-bottom: 0.75rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .section-subtitle {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+    }
+    /* Hero Content styling */
+    .hero-content {
+        max-width: 800px;
+        z-index: 10;
+        pointer-events: auto;
+    }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 0.6rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    }
+    .hero-title {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+        background: linear-gradient(135deg, var(--text-white) 0%, var(--primary) 50%, var(--secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+    /* Typing text animation */
+    .typing-container {
+        height: 40px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+    }
+    .typed-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--secondary);
+        text-shadow: 0 0 10px var(--secondary-glow);
+    }
+    .cursor {
+        display: inline-block;
+        width: 3px;
+        background-color: var(--secondary);
+        margin-left: 5px;
+        animation: blink 0.8s infinite;
+    }
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: var(--text-muted);
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+    }
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    /* Premium Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.9rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all var(--transition-fast);
+        cursor: pointer;
+        border: none;
+        font-family: 'Inter', sans-serif;
+        pointer-events: auto;
+    }
+    .btn:hover {
+        transform: translateY(-3px);
+    }
+    .btn:active {
+        transform: translateY(-1px);
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), #059669);
+        color: var(--bg-dark);
+        box-shadow: 0 8px 25px var(--primary-glow);
+    }
+    .btn-primary:hover {
+        box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6);
+    }
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-white);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-accent {
+        background: linear-gradient(135deg, var(--accent), #d97706);
+        color: var(--bg-dark);
+        box-shadow: 0 8px 25px var(--accent-glow);
+    }
+    .btn-accent:hover {
+        box-shadow: 0 12px 30px rgba(245, 158, 11, 0.6);
+    }
+    /* About Section layout */
+    .about-content-inner {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 3rem;
+        align-items: center;
+    }
+    .profile-image {
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid var(--glass-border);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+    }
+    .profile-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+        transition: transform var(--transition-normal);
+    }
+    .profile-image:hover img {
+        transform: scale(1.05);
+    }
+    .about-text h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1.2rem;
+        background: linear-gradient(135deg, var(--text-white), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .about-text p {
+        margin-bottom: 1.2rem;
+        color: var(--text-muted);
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+    .about-buttons {
+        margin-top: 1.5rem;
+    }
+    /* Skills Section Grid layout */
+    .skills-container-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    .skill-category-box h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.3rem;
+        margin-bottom: 1.2rem;
+        color: var(--text-white);
+    }
+    .skill-category-box i {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+    .skill-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .skill-item {
+        padding: 0.6rem 1.2rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--glass-border);
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .skill-item:hover {
+        transform: translateY(-3px);
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.2);
+    }
+    /* Projects grid (upper canopy) */
+    .projects-grid-3d {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    .project-card-3d {
+        padding: 2rem;
+        border-radius: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+    }
+    .project-card-3d:hover {
+        border-color: var(--secondary);
+        box-shadow: 0 10px 30px rgba(6, 182, 212, 0.15);
+    }
+    .project-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(6, 182, 212, 0.15);
+        border: 1px solid rgba(6, 182, 212, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: var(--secondary);
+        margin-bottom: 1.2rem;
+        box-shadow: 0 0 15px var(--secondary-glow);
+    }
+    .project-card-3d h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-white);
+    }
+    .project-card-3d p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+    }
+    .project-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .project-tag {
+        padding: 0.4rem 0.8rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .card-btn {
+        width: 100%;
+        padding: 0.7rem 1.5rem;
+        font-size: 0.9rem;
+    }
+    /* Contact Grid canopy setup */
+    .contact-grid-3d {
+        display: grid;
+        grid-template-columns: 1.2fr 1.8fr;
+        gap: 2rem;
+    }
+    .contact-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+    .contact-item-box {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.2rem;
+        border-radius: 16px;
+        pointer-events: auto;
+    }
+    .contact-item-box:hover {
+        border-color: var(--primary);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.1);
+    }
+    .contact-item-box .contact-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--primary);
+        flex-shrink: 0;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    }
+    .contact-details h3 {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: var(--text-white);
+    }
+    .contact-details p {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        word-break: break-all;
+    }
+    .contact-form-box {
+        padding: 2rem;
+        pointer-events: auto;
+    }
+    .contact-form-box h3 {
+        font-size: 1.4rem;
+        margin-bottom: 1.5rem;
+    }
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-white);
+    }
+    .form-control {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        background: rgba(5, 8, 12, 0.8);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        color: var(--text-white);
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+    }
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+    .form-feedback-alert {
+        margin-top: 1.2rem;
+        padding: 0.9rem 1.2rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+    /* Footer layout */
+    footer {
+        background: #020406;
+        padding: 3rem 0;
+        border-top: 1px solid rgba(16, 185, 129, 0.1);
+        pointer-events: auto;
+    }
+    .footer-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .social-links {
+        display: flex;
+        gap: 1.2rem;
+    }
+    .social-link {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-white);
+        font-size: 1.2rem;
+        text-decoration: none;
+        transition: all var(--transition-fast);
+    }
+    .social-link:hover {
+        transform: translateY(-5px);
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+    .copyright {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+    /* Floating Language Selector bottom right */
+    .language-selector {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        pointer-events: auto;
+    }
+    .language-btn {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.95rem;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg);
+        color: var(--primary);
+        box-shadow: var(--glass-shadow);
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .language-btn:hover {
+        transform: scale(1.1) rotate(5deg);
+        border-color: var(--primary);
+        box-shadow: 0 0 20px var(--primary-glow);
+    }
+    .language-dropdown {
+        position: absolute;
+        bottom: 65px;
+        right: 0;
+        padding: 0.4rem;
+        display: none;
+        flex-direction: column;
+        gap: 0.4rem;
+        min-width: 130px;
+        border-radius: 14px;
+        pointer-events: auto;
+    }
+    .language-dropdown.active {
+        display: flex;
+    }
+    .language-option {
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-white);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .language-option:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--primary);
+        transform: translateX(-3px);
+    }
+    .language-option.active {
+        background: var(--primary);
+        color: var(--bg-dark);
+        font-weight: 700;
+    }
+    /* Loading Sprouter Screen */
+    .loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bg-dark);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .loading.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+    .spinner {
+        width: 70px;
+        height: 70px;
+        border: 3px solid rgba(16, 185, 129, 0.1);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 1.5rem;
+    }
+    .loading-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.2rem;
+        color: var(--primary);
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    /* Mobile Nav sliding drawer menu */
+    .mobile-nav {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 280px;
+        height: 100%;
+        background: rgba(5, 8, 12, 0.98);
+        backdrop-filter: blur(20px);
+        z-index: 1001;
+        transition: left var(--transition-normal);
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        border-right: 1px solid rgba(16, 185, 129, 0.2);
+        pointer-events: auto;
+    }
+    .mobile-nav.active {
+        left: 0;
+    }
+    .mobile-nav-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .close-menu-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-white);
+        font-size: 1.1rem;
+        cursor: pointer;
+    }
+    .mobile-nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+    .mobile-nav-links a {
+        color: var(--text-white);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.05rem;
+        padding: 0.8rem 1.2rem;
+        border-radius: 10px;
+        transition: all var(--transition-fast);
+        border: 1px solid transparent;
+    }
+    .mobile-nav-links a:hover,
+    .mobile-nav-links a.active {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.2);
+        color: var(--primary);
+    }
+    /* ==========================================================================
+       MEDIA QUERIES (Responsiveness & Mobile scaling down of Three.js details)
+       ========================================================================== */
+    @media (max-width: 1200px) {
+        .panel-card {
+            width: 70%;
+        }
+        
+        .hero-title {
+            font-size: 3.2rem;
+        }
+    }
+    @media (max-width: 992px) {
+        .mobile-menu-btn {
+            display: flex;
+        }
+        
+        .nav-links {
+            display: none;
+        }
+        
+        .panel-card {
+            width: 100%;
+            padding: 2rem;
+            margin: 0 auto;
+        }
+        
+        .about-content-inner {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        .profile-image {
+            max-width: 250px;
+            margin: 0 auto;
+        }
+        
+        .projects-grid-3d {
+            grid-template-columns: 1fr;
+        }
+        
+        .contact-grid-3d {
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+    }
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.6rem;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+        }
+        
+        .skills-container-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .language-selector {
+            bottom: 1.5rem;
+            right: 1.5rem;
+        }
+        
+        .hero-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+    @media (max-width: 576px) {
+        section {
+            padding: 4rem 1rem;
+        }
+        
+        .panel-card {
+            padding: 1.5rem;
+        }
+        
+        .logo-text {
+            font-size: 1.2rem;
+        }
+        
+        .logo-image {
+            height: 40px;
+        }
+    }
+  </style>
+</head>
+<body>
+    <!-- Scripts: Three.js and GSAP via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Custom 3D App logic -->
+    <script src="app.js"></script>
+    
+    <!-- Inline JavaScript -->
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+          // 1. TYPING TEXT ANIMATION
+          const words = ["Web Developer", "Student Teacher", "ICT Specialist", "Language Educator"];
+          let wordIndex = 0;
+          let charIndex = 0;
+          let isDeleting = false;
+          const typingSpan = document.getElementById('typing-text');
+          
+          function typeEffect() {
+              if (!typingSpan) return;
+              const currentWord = words[wordIndex];
+              
+              if (isDeleting) {
+                  typingSpan.textContent = currentWord.substring(0, charIndex - 1);
+                  charIndex--;
+              } else {
+                  typingSpan.textContent = currentWord.substring(0, charIndex + 1);
+                  charIndex++;
+              }
+              
+              let typeSpeed = isDeleting ? 40 : 80;
+              
+              if (!isDeleting && charIndex === currentWord.length) {
+                  typeSpeed = 2000;
+                  isDeleting = true;
+              } else if (isDeleting && charIndex === 0) {
+                  isDeleting = false;
+                  wordIndex = (wordIndex + 1) % words.length;
+                  typeSpeed = 500;
+              }
+              
+              setTimeout(typeEffect, typeSpeed);
+          }
+          setTimeout(typeEffect, 1000);
+          // 2. MULTI-LANGUAGE SYSTEM
+          const translations = {
+              en: {
+                  heroBadge: "Web developer & Student-teacher",
+                  heroTitle: "TUYISENGE Jean Chrisostom",
+                  heroSubtitle: "Passionate Student Teacher & Web Developer creating innovative solutions for modern education and digital experiences.",
+                  btnStartClimbing: "Start Climbing",
+                  btnProjects: "View Projects",
+                  btnWhatsapp: "WhatsApp",
+                  
+                  aboutTitle: "About Me",
+                  aboutSubtitle: "Dedicated student teacher and developer passionate about creating impactful educational tools and experiences.",
+                  aboutHeading: "Student Teacher & Language Education Specialist",
+                  aboutText1: "I am a dedicated student teacher pursuing a Diploma in Language Education at TTC MUHANGA, with a passion for integrating technology into modern education. My journey combines pedagogical expertise with technical skills to create innovative learning solutions.",
+                  aboutText2: "As a web developer, I focus on building tools that enhance educational experiences, like the Modern CV Builder project. I believe in the power of technology to transform how we teach and learn languages in the 21st century.",
+                  aboutText3: "My approach combines disciplined work ethic, creative problem-solving, and a commitment to lifelong learning. I strive to create digital solutions that are both functional and beautiful, with user experience at the forefront.",
+                  btnEmail: "Email Me",
+                  
+                  skillsTitle: "Skills & Expertise",
+                  skillsSubtitle: "A blend of pedagogical knowledge and technical proficiency for modern education.",
+                  skillTeaching: "Teaching Skills",
+                  skillTechnical: "Technical Skills",
+                  skillLanguages: "Languages",
+                  skillSoft: "Soft Skills",
+                  
+                  skill1: "Lesson Planning", skill2: "Student-Centered Methods", skill3: "Educational Technology",
+                  skill4: "Classroom Management", skill5: "Assessment Design", skill6: "Differentiated Instruction",
+                  skill7: "HTML/CSS/JavaScript", skill8: "Web Development", skill9: "Responsive Design",
+                  skill10: "Git & GitHub", skill11: "MS Office Suite", skill12: "Google Workspace",
+                  skill13: "UI/UX Principles", skill14: "API Integration", 
+                  skill15: "Kinyarwanda (Native)", skill16: "English (Fluent)", skill17: "French (Intermediate)", 
+                  skill18: "Communication", skill19: "Teamwork", skill20: "Problem Solving", 
+                  skill21: "Time Management", skill22: "Creativity", skill23: "Adaptability",
+                  
+                  projectsTitle: "My Projects",
+                  projectsSubtitle: "Innovative solutions blending education and technology.",
+                  project1Title: "IMENA CV BUILDER",
+                  project1Desc: "A sophisticated web application for creating professional, modern resumes with real-time preview and multiple template options.",
+                  project2Title: "IMENA TRINITY COLLEGE",
+                  project2Desc: "A school project website for IMENA Trinity College showcasing educational programs, faculty, and student achievements.",
+                  project3Title: "Teacher Toolkit",
+                  project3Desc: "A collection of digital tools for educators including lesson planners, assessment creators, and classroom management utilities.",
+                  btnLiveDemo: "View",
+                  btnLiveDemo2: "View",
+                  btnViewCode: "View Code",
+                  
+                  contactTitle: "Get In Touch",
+                  contactSubtitle: "Let's connect and discuss how we can work together to create impactful educational solutions.",
+                  contactEmail: "Email",
+                  contactPhone: "Phone / WhatsApp",
+                  contactLocation: "Location",
+                  contactEducation: "Education",
+                  formTitle: "Send Me a Message",
+                  formName: "Your Name",
+                  formEmail: "Your Email",
+                  formSubject: "Subject",
+                  formMessageLabel: "Your Message",
+                  btnSendMessage: "Send Message",
+                  copyright: "© 2026 TUYISENGE Jean Chrisostom. All rights reserved.",
+                  formSuccess: "Message prepared! Redirecting you to send...",
+                  formChoice: "How would you like to send your message?\n\nPress OK for Email, Cancel for WhatsApp."
+              },
+              rw: {
+                  heroBadge: "Umuhanga muri ICT & Umwarimu",
+                  heroTitle: "TUYISENGE Jean Chrisostom",
+                  heroSubtitle: "Umwarimu ushishikajwe no gukora ibikoresho bya tekinoloji n'ubushakashatsi bw'ikoranabuhanga mu burezi.",
+                  btnStartClimbing: "Tangira Kurira",
+                  btnProjects: "Reba Ibikorwa",
+                  btnWhatsapp: "WhatsApp",
+                  
+                  aboutTitle: "Ibyerekeye Njye",
+                  aboutSubtitle: "Umwarimu w'inyigisho n'umuhanga mu ikoranabuhanga ushishikajwe no gukora ibikoresho by'uburezi biha agaciro.",
+                  aboutHeading: "Umwarimu & Umuhanga mu Ikoranabuhanga",
+                  aboutText1: "Ndi umwarimu ushishikajwe gushaka Diplome mu Burezi bwa Porogaramu mu TTC MUHANGA, nshishikarira kuvanga ikoranabuhanga mu burezi bw'iki gihe. Inzira yanjye ivanga ubumenyi bw'uburezi n'ubuhanga mu ikoranabuhanga kugirango nkore ibikoresho bishya byo kwiga.",
+                  aboutText2: "Nk'umuhanga mu ikoranabuhanga, nshishikarira gukora ibikoresho bijyanye no kwiga, nka proje ya Modern CV Builder. Ndemera ingufu za tekinoloji zo guhindura uko twigisha kandi dukora porogaramu mu kinyejana cya 21.",
+                  aboutText3: "Uburyo bwanjye buvanga umuco wo gukora neza, gukemura ibibazo mu buryo bwa kreative, no kwiyemeza gushaka ubumenyi buhoraho. Nshishikarira gukora ibikoresho bya digitale biba byiza kandi bikora neza, haba mu gukoresha.",
+                  btnEmail: "Koherereza Email",
+                  
+                  skillsTitle: "Ubumenyi & Ubuhanga",
+                  skillsSubtitle: "Ubumenyi bw'uburezi hamwe n'ubuhanga mu ikoranabuhanga bukorerwa uburezi bw'iki gihe.",
+                  skillTeaching: "Ubumenyi bwo Kwigisha",
+                  skillTechnical: "Ubuhanga mu Ikoranabuhanga",
+                  skillLanguages: "Indimi",
+                  skillSoft: "Ubumenyi bw'umuco",
+                  
+                  skill1: "Gutegura amasomo", skill2: "Uburyo bwa Kwiga", skill3: "Ikoranabuhanga mu Burezi",
+                  skill4: "Gucunga ishuri", skill5: "Gutegura ibyemezo", skill6: "Kwigisha mu buryo butandukanye",
+                  skill7: "HTML/CSS/JavaScript", skill8: "Gukora urubuga", skill9: "Gutegura urubuga",
+                  skill10: "Git & GitHub", skill11: "Microsoft Office", skill12: "Google Workspace",
+                  skill13: "Imiterere y'urubuga", skill14: "Kuvanga porogaramu", 
+                  skill15: "Ikinyarwanda (Cy'umwimerere)", skill16: "Icyongereza (Neza)", skill17: "Igifaransa (Hagati)", 
+                  skill18: "Kuvugisha", skill19: "Gukorera hamwe", skill20: "Gukemura ibibazo", 
+                  skill21: "Gucunga igihe", skill22: "Ubuhanga", skill23: "Kwirinda",
+                  
+                  projectsTitle: "Ibikorwa Byanjye",
+                  projectsSubtitle: "Ibikoresho bishya bivanga uburezi n'ikoranabuhanga.",
+                  project1Title: "IMENA CV BUILDER",
+                  project1Desc: "Porogaramu ya web y'icyorezo yo gukora CV nziza z'umwuga zireba ibintu byose mu gihe.",
+                  project2Title: "IMENA TRINITY COLLEGE",
+                  project2Desc: "Urupapuro rw'ishuri rwa IMENA Trinity College rwereka porogaramu z'uburezi, abarimu, n'ibyo abanyeshuri bagezeho.",
+                  project3Title: "Ibikoresho by'Umwarimu",
+                  project3Desc: "Ibikoresho bya digitale by'abarimu birimo gutegura amasomo, gukora ibyemezo, n'ibikoresho byo gukora ishuri.",
+                  btnLiveDemo: "Reba Demo",
+                  btnLiveDemo2: "Reba Demo",
+                  btnViewCode: "Reba Kode",
+                  
+                  contactTitle: "Twandikire",
+                  contactSubtitle: "Twunganire tuganire uburyo dushobora gukorana mu gukora ibikoresho by'uburezi biha agaciro.",
+                  contactEmail: "Email",
+                  contactPhone: "Telefone / WhatsApp",
+                  contactLocation: "Aho uri",
+                  contactEducation: "Amashuri",
+                  formTitle: "Koherereza Ubutumwa",
+                  formName: "Izina Ryawe",
+                  formEmail: "Email Yawe",
+                  formSubject: "Intego",
+                  formMessageLabel: "Ubutumwa Bwawe",
+                  btnSendMessage: "Kohereza Ubutumwa",
+                  copyright: "© 2026 TUYISENGE Jean Chrisostom. Amahoro yose aracyari.",
+                  formSuccess: "Ubutumwa bwateguwe! Uracyoherezwa...",
+                  formChoice: "Ushaka kohereza ubutumwa gute?\n\nKanda OK kuri Email, cyangwa ukanze Cancel kuri WhatsApp."
+              },
+              fr: {
+                  heroBadge: "Développeur & Éducateur",
+                  heroTitle: "TUYISENGE Jean Chrisostom",
+                  heroSubtitle: "Étudiant enseignant passionné et développeur web créant des solutions innovantes pour l'éducation moderne et les expériences numériques.",
+                  btnStartClimbing: "Commencer à grimper",
+                  btnProjects: "Voir les Projets",
+                  btnWhatsapp: "WhatsApp",
+                  
+                  aboutTitle: "À Propos de Moi",
+                  aboutSubtitle: "Étudiant enseignant et développeur passionné par la création d'outils éducatifs impactants et d'expériences significatives.",
+                  aboutHeading: "Étudiant Enseignant & Spécialiste en Éducation Linguistique",
+                  aboutText1: "Je suis un étudiant enseignant dédié poursuivant un Diplôme en Éducation Linguistique au TTC MUHANGA, avec une passion pour intégrer la technologie dans l'éducation moderne. Mon parcours combine l'expertise pédagogique avec les compétences techniques pour créer des solutions d'apprentissage innovantes.",
+                  aboutText2: "En tant que développeur web, je me concentre sur la construction d'outils qui améliorent les expériences éducatives, comme le projet Modern CV Builder. Je crois au pouvoir de la technologie pour transformer la façon dont nous enseignons et apprenons les langues au 21ème siècle.",
+                  aboutText3: "Mon approche combine une éthique de travail disciplinée, une résolution créative de problèmes et un engagement envers l'apprentissage tout au long de la vie. Je m'efforce de créer des solutions numériques à la fois fonctionnelles et esthétiques, avec l'expérience utilisateur au premier plan.",
+                  btnEmail: "Envoyer un Email",
+                  
+                  skillsTitle: "Compétences & Expertise",
+                  skillsSubtitle: "Un mélange de connaissances pédagogiques et de compétences techniques pour l'éducation moderne.",
+                  skillTeaching: "Compétences Pédagogiques",
+                  skillTechnical: "Compétences Techniques",
+                  skillLanguages: "Langues",
+                  skillSoft: "Compétences Douces",
+                  
+                  skill1: "Planification des Leçons", skill2: "Méthodes Centrées", skill3: "Technologie Éducative",
+                  skill4: "Gestion de Classe", skill5: "Conception d'Évaluations", skill6: "Enseignement Différencié",
+                  skill7: "HTML/CSS/JavaScript", skill8: "Développement Web", skill9: "Design Responsive",
+                  skill10: "Git & GitHub", skill11: "Suite Microsoft Office", skill12: "Google Workspace",
+                  skill13: "Principes UI/UX", skill14: "Intégration d'API", 
+                  skill15: "Kinyarwanda (Natif)", skill16: "Anglais (Courant)", skill17: "Français (Intermédiaire)", 
+                  skill18: "Communication", skill19: "Travail d'Équipe", skill20: "Résolution", 
+                  skill21: "Gestion du Temps", skill22: "Créativité", skill23: "Adaptability",
+                  
+                  projectsTitle: "Mes Projets",
+                  projectsSubtitle: "Solutions innovantes mélangeant éducation et technologie.",
+                  project1Title: "Modern CV Builder",
+                  project1Desc: "Une application web sophistiquée pour créer des CV professionnels et modernes avec prévisualisation en temps réel et plusieurs options de modèles.",
+                  project2Title: "IMENA Trinity College",
+                  project2Desc: "Un site web de projet scolaire pour IMENA Trinity College présentant les programmes éducatifs, le corps professoral et les réalisations des étudiants.",
+                  project3Title: "Boîte à Outils de l'Enseignant",
+                  project3Desc: "Une collection d'outils numériques pour les éducateurs incluant des planificateurs de leçons, des créateurs d'évaluations et des utilitaires de gestion de classe.",
+                  btnLiveDemo: "Démo",
+                  btnLiveDemo2: "Démo",
+                  btnViewCode: "Voir le Code",
+                  
+                  contactTitle: "Me Contacter",
+                  contactSubtitle: "Connectons-nous et discutons de la façon dont nous pouvons travailler ensemble pour créer des solutions éducatives impactantes.",
+                  contactEmail: "Email",
+                  contactPhone: "Téléphone / WhatsApp",
+                  contactLocation: "Localisation",
+                  contactEducation: "Éducation",
+                  formTitle: "Envoyez-moi un Message",
+                  formName: "Votre Nom",
+                  formEmail: "Votre Email",
+                  formSubject: "Sujet",
+                  formMessageLabel: "Votre Message",
+                  btnSendMessage: "Envoyer le Message",
+                  copyright: "© 2026 TUYISENGE Jean Chrisostom. Tous droits réservés.",
+                  formSuccess: "Message préparé ! Redirection...",
+                  formChoice: "Comment souhaitez-vous envoyer votre message ?\n\nCliquez sur OK pour l'Email, ou Annuler pour WhatsApp."
+              }
+          };
+          let currentLang = localStorage.getItem('language') || 'en';
+          const languageBtn = document.getElementById('languageBtn');
+          const languageDropdown = document.getElementById('languageDropdown');
+          const languageOptions = document.querySelectorAll('.language-option');
+          function updateLanguage(lang) {
+              currentLang = lang;
+              localStorage.setItem('language', lang);
+              
+              Object.keys(translations[lang]).forEach(key => {
+                  const el = document.getElementById(key);
+                  if (el) {
+                      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                          el.placeholder = translations[lang][key];
+                      } else {
+                          el.textContent = translations[lang][key];
+                      }
+                  }
+              });
+              const navKeys = ['Home', 'About', 'Skills', 'Projects', 'Contact'];
+              const navLinks = document.querySelectorAll('.nav-links a');
+              const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
+              navLinks.forEach((link, idx) => {
+                  if (navKeys[idx]) link.textContent = navKeys[idx];
+              });
+              mobileNavLinks.forEach((link, idx) => {
+                  if (navKeys[idx]) link.textContent = navKeys[idx];
+              });
+              if (languageBtn) languageBtn.textContent = lang.toUpperCase();
+          }
+          if (languageBtn) {
+              languageBtn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  languageDropdown.classList.toggle('active');
+              });
+          }
+          languageOptions.forEach(opt => {
+              opt.addEventListener('click', () => {
+                  const lang = opt.dataset.lang;
+                  updateLanguage(lang);
+                  languageOptions.forEach(o => o.classList.remove('active'));
+                  opt.classList.add('active');
+                  languageDropdown.classList.remove('active');
+              });
+          });
+          document.addEventListener('click', () => {
+              if (languageDropdown) languageDropdown.classList.remove('active');
+          });
+          updateLanguage(currentLang);
+          // 3. NAVIGATION DRAWER & SCROLL EVENTS
+          const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+          const mobileNav = document.getElementById('mobileNav');
+          const closeMenuBtn = document.getElementById('closeMenuBtn');
+          const header = document.getElementById('mainHeader');
+          if (mobileMenuBtn && mobileNav) {
+              mobileMenuBtn.addEventListener('click', () => {
+                  mobileNav.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+              });
+          }
+          if (closeMenuBtn && mobileNav) {
+              closeMenuBtn.addEventListener('click', () => {
+                  mobileNav.classList.remove('active');
+                  document.body.style.overflow = '';
+              });
+          }
+          document.querySelectorAll('.mobile-nav-links a').forEach(link => {
+              link.addEventListener('click', () => {
+                  if (mobileNav) mobileNav.classList.remove('active');
+                  document.body.style.overflow = '';
+              });
+          });
+          window.addEventListener('scroll', () => {
+              if (header) {
+                  if (window.scrollY > 50) {
+                      header.classList.add('scrolled');
+                  } else {
+                      header.classList.remove('scrolled');
+                  }
+              }
+          });
+          // 4. CONTACT FORM ACTION HANDLING
+          const messageForm = document.getElementById('messageForm');
+          const formMessage = document.getElementById('formMessage');
+          const emailInput = document.getElementById('email');
+          if (emailInput) {
+              emailInput.addEventListener('blur', function() {
+                  const email = this.value.trim();
+                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  if (email && emailRegex.test(email)) {
+                      this.style.borderColor = '#10b981';
+                      this.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.2)';
+                  } else if (email) {
+                      this.style.borderColor = '#ef4444';
+                      this.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.2)';
+                  }
+              });
+              
+              emailInput.addEventListener('focus', function() {
+                  this.style.borderColor = '';
+                  this.style.boxShadow = '';
+              });
+          }
+          if (messageForm) {
+              messageForm.addEventListener('submit', function(e) {
+                  e.preventDefault();
+                  
+                  const name = document.getElementById('name').value;
+                  const email = document.getElementById('email').value;
+                  const subject = document.getElementById('subject').value;
+                  const messageText = document.getElementById('message').value;
+                  
+                  const mailtoLink = `mailto:tuyisengejeanchrisostome@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${messageText}`)}`;
+                  const whatsappMessage = `*New Message from 3D Portfolio*\n\n*Name:* ${name}\n*Email:* ${email}\n*Subject:* ${subject}\n\n*Message:*\n${messageText}`;
+                  const whatsappLink = `https://wa.me/250796717230?text=${encodeURIComponent(whatsappMessage)}`;
+                  
+                  if (formMessage) {
+                      formMessage.textContent = translations[currentLang].formSuccess;
+                      formMessage.style.color = "#10b981";
+                      formMessage.style.backgroundColor = "rgba(16, 185, 129, 0.1)";
+                      formMessage.style.border = "1px solid rgba(16, 185, 129, 0.3)";
+                      formMessage.style.display = "block";
+                  }
+                  
+                  setTimeout(() => {
+                      const choice = confirm(translations[currentLang].formChoice);
+                      if (choice) {
+                          window.open(mailtoLink, '_blank');
+                      } else {
+                          window.open(whatsappLink, '_blank');
+                      }
+                      
+                      setTimeout(() => {
+                          messageForm.reset();
+                          if (formMessage) formMessage.style.display = "none";
+                          if (emailInput) {
+                              emailInput.style.borderColor = '';
+                              emailInput.style.boxShadow = '';
+                          }
+                      }, 2000);
+                  }, 600);
+              });
+          }
+          setTimeout(() => {
+              const loader = document.getElementById('loading');
+              if (loader) loader.classList.add('hidden');
+          }, 1500);
+          // 5. IMMERSIVE THREE.JS 3D TECH-TREE SCENE
+          const canvas = document.getElementById('webgl-canvas');
+          if (!canvas) return;
+          const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          const scene = new THREE.Scene();
+          
+          const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+          camera.position.set(0, 2, 14);
+          const ambientLight = new THREE.AmbientLight(0x0a0f1d, 1.5);
+          scene.add(ambientLight);
+          const moonLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
+          moonLight.position.set(10, 20, 10);
+          scene.add(moonLight);
+          const lights = [
+              { y: 8, color: 0x10b981, intensity: 2, distance: 10 },
+              { y: 18, color: 0x06b6d4, intensity: 2, distance: 10 },
+              { y: 28, color: 0xa855f7, intensity: 2, distance: 10 },
+              { y: 38, color: 0xf59e0b, intensity: 2.5, distance: 12 }
+          ];
+          const pointLights = [];
+          lights.forEach(l => {
+              const pLight = new THREE.PointLight(l.color, l.intensity, l.distance);
+              pLight.position.set(0, l.y, 0);
+              scene.add(pLight);
+              pointLights.push(pLight);
+          });
+          const treeGroup = new THREE.Group();
+          scene.add(treeGroup);
+          const trunkMaterial = new THREE.MeshStandardMaterial({
+              color: 0x070c14,
+              roughness: 0.5,
+              metalness: 0.9,
+          });
+          const wireframeMaterial = new THREE.MeshBasicMaterial({
+              color: 0x10b981,
+              wireframe: true,
+              transparent: true,
+              opacity: 0.15
+          });
+          const branchMaterial = new THREE.MeshStandardMaterial({
+              color: 0x0b1320,
+              roughness: 0.6,
+              metalness: 0.8
+          });
+          const trunkHeight = 45;
+          const trunkSegments = 10;
+          const segmentHeight = trunkHeight / trunkSegments;
+          for (let i = 0; i < trunkSegments; i++) {
+              const radiusBottom = 1.0 - (i * 0.08);
+              const radiusTop = 1.0 - ((i + 1) * 0.08);
+              
+              const geom = new THREE.CylinderGeometry(radiusTop, radiusBottom, segmentHeight, 8);
+              const mesh = new THREE.Mesh(geom, trunkMaterial);
+              mesh.position.y = (i * segmentHeight) + (segmentHeight / 2);
+              treeGroup.add(mesh);
+              
+              const wireMesh = new THREE.Mesh(geom, wireframeMaterial);
+              wireMesh.position.y = mesh.position.y;
+              treeGroup.add(wireMesh);
+          }
+          const ringMaterial = new THREE.MeshBasicMaterial({
+              color: 0x06b6d4,
+              transparent: true,
+              opacity: 0.4
+          });
+          
+          for (let y = 3; y < trunkHeight; y += 4) {
+              const ringScale = 1.15 - (y * 0.015);
+              const ringGeom = new THREE.TorusGeometry(ringScale, 0.04, 8, 24);
+              const ring = new THREE.Mesh(ringGeom, ringMaterial);
+              ring.rotation.x = Math.PI / 2;
+              ring.position.y = y;
+              treeGroup.add(ring);
+          }
+          const branchConfigs = [
+              { y: 8, angle: 0, length: 4.5, color: 0x10b981 },
+              { y: 18, angle: Math.PI / 2, length: 4.2, color: 0x06b6d4 },
+              { y: 28, angle: Math.PI, length: 4.0, color: 0xa855f7 },
+              { y: 38, angle: Math.PI * 1.5, length: 3.8, color: 0xf59e0b }
+          ];
+          const branchNodes = [];
+          branchConfigs.forEach(b => {
+              const branchGeom = new THREE.CylinderGeometry(0.12, 0.25, b.length, 6);
+              const branch = new THREE.Mesh(branchGeom, branchMaterial);
+              
+              branch.rotation.z = Math.PI / 2;
+              branch.rotation.y = b.angle;
+              
+              const xOffset = Math.sin(b.angle) * (b.length / 2);
+              const zOffset = Math.cos(b.angle) * (b.length / 2);
+              branch.position.set(xOffset, b.y, zOffset);
+              
+              treeGroup.add(branch);
+              const nodeGeom = new THREE.SphereGeometry(0.5, 16, 16);
+              const nodeMat = new THREE.MeshStandardMaterial({
+                  color: b.color,
+                  emissive: b.color,
+                  emissiveIntensity: 1.0,
+                  roughness: 0.2,
+                  metalness: 0.8
+              });
+              const node = new THREE.Mesh(nodeGeom, nodeMat);
+              
+              const nodeX = Math.sin(b.angle) * b.length;
+              const nodeZ = Math.cos(b.angle) * b.length;
+              node.position.set(nodeX, b.y, nodeZ);
+              treeGroup.add(node);
+              branchNodes.push(node);
+              const particleCount = 120;
+              const particleGeom = new THREE.BufferGeometry();
+              const positions = new Float32Array(particleCount * 3);
+              const colors = new Float32Array(particleCount * 3);
+              
+              const c = new THREE.Color(b.color);
+              for (let i = 0; i < particleCount; i++) {
+                  const theta = Math.random() * Math.PI * 2;
+                  const phi = Math.acos((Math.random() * 2) - 1);
+                  const radius = 0.6 + Math.random() * 1.5;
+                  positions[i * 3] = nodeX + radius * Math.sin(phi) * Math.sin(theta);
+                  positions[i * 3 + 1] = b.y + radius * Math.cos(phi);
+                  positions[i * 3 + 2] = nodeZ + radius * Math.sin(phi) * Math.cos(theta);
+                  colors[i * 3] = c.r + (Math.random() - 0.5) * 0.15;
+                  colors[i * 3 + 1] = c.g + (Math.random() - 0.5) * 0.15;
+                  colors[i * 3 + 2] = c.b + (Math.random() - 0.5) * 0.15;
+              }
+              particleGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+              particleGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+              const pCanvas = document.createElement('canvas');
+              pCanvas.width = 16;
+              pCanvas.height = 16;
+              const ctx = pCanvas.getContext('2d');
+              const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+              grad.addColorStop(0, 'rgba(255,255,255,1)');
+              grad.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, 16, 16);
+              const pTexture = new THREE.CanvasTexture(pCanvas);
+              const pMaterial = new THREE.PointsMaterial({
+                  size: 0.15,
+                  map: pTexture,
+                  vertexColors: true,
+                  transparent: true,
+                  blending: THREE.AdditiveBlending,
+                  depthWrite: false,
+                  opacity: 0.8
+              });
+              const points = new THREE.Points(particleGeom, pMaterial);
+              treeGroup.add(points);
+          });
+          const starCount = 350;
+          const starGeom = new THREE.BufferGeometry();
+          const starPositions = new Float32Array(starCount * 3);
+          for (let i = 0; i < starCount; i++) {
+              const radius = 8 + Math.random() * 20;
+              const angle = Math.random() * Math.PI * 2;
+              
+              starPositions[i * 3] = Math.sin(angle) * radius;
+              starPositions[i * 3 + 1] = Math.random() * trunkHeight;
+              starPositions[i * 3 + 2] = Math.cos(angle) * radius;
+          }
+          starGeom.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+          const sCanvas = document.createElement('canvas');
+          sCanvas.width = 16;
+          sCanvas.height = 16;
+          const sCtx = sCanvas.getContext('2d');
+          const sGrad = sCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
+          sGrad.addColorStop(0, 'rgba(255,255,255,0.9)');
+          sGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          sCtx.fillStyle = sGrad;
+          sCtx.fillRect(0, 0, 16, 16);
+          const starTexture = new THREE.CanvasTexture(sCanvas);
+          const starMaterial = new THREE.PointsMaterial({
+              size: 0.12,
+              map: starTexture,
+              color: 0x06b6d4,
+              transparent: true,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false,
+              opacity: 0.6
+          });
+          const starParticles = new THREE.Points(starGeom, starMaterial);
+          scene.add(starParticles);
+          let scrollPercent = 0;
+          let targetCameraY = 2;
+          let targetAngle = 0;
+          
+          let currentCameraY = 2;
+          let currentAngle = 0;
+          
+          let mouseX = 0;
+          let mouseY = 0;
+          
+          document.addEventListener('mousemove', (e) => {
+              mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+              mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+          });
+          const sections = document.querySelectorAll('section');
+          const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+          function handleScrollTriggers() {
+              const currentScroll = window.scrollY;
+              const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+              scrollPercent = totalHeight > 0 ? currentScroll / totalHeight : 0;
+              targetCameraY = 2 + (scrollPercent * 38);
+              targetAngle = scrollPercent * (Math.PI * 1.75);
+              let currentSectionId = '';
+              sections.forEach((sec) => {
+                  const top = sec.offsetTop;
+                  if (currentScroll >= top - 250) {
+                      currentSectionId = sec.getAttribute('id');
+                  }
+              });
+              sections.forEach((sec) => {
+                  const card = sec.querySelector('.panel-card');
+                  const secId = sec.getAttribute('id');
+                  if (card) {
+                      if (secId === currentSectionId) {
+                          card.classList.add('active-card');
+                      } else {
+                          card.classList.remove('active-card');
+                      }
+                  }
+              });
+              navLinks.forEach(link => {
+                  link.classList.remove('active');
+                  if (link.getAttribute('href') === `#${currentSectionId}`) {
+                      link.classList.add('active');
+                  }
+              });
+              pointLights.forEach((light, idx) => {
+                  const config = branchConfigs[idx];
+                  const distanceToBranch = Math.abs(targetCameraY - config.y);
+                  if (distanceToBranch < 6) {
+                      light.intensity = config.y === 38 ? 3.5 : 3.0;
+                  } else {
+                      light.intensity = config.y === 38 ? 2.5 : 2.0;
+                  }
+              });
+          }
+          window.addEventListener('scroll', handleScrollTriggers);
+          handleScrollTriggers();
+          const clock = new THREE.Clock();
+          function animate() {
+              requestAnimationFrame(animate);
+              const elapsedTime = clock.getElapsedTime();
+              treeGroup.rotation.y = elapsedTime * 0.02;
+              const pos = starGeom.attributes.position.array;
+              for (let i = 0; i < starCount; i++) {
+                  pos[i * 3 + 1] += 0.015;
+                  pos[i * 3] += Math.sin(elapsedTime + i) * 0.005;
+                  
+                  if (pos[i * 3 + 1] > trunkHeight) {
+                      pos[i * 3 + 1] = 0;
+                  }
+              }
+              starGeom.attributes.position.needsUpdate = true;
+              currentCameraY += (targetCameraY - currentCameraY) * 0.06;
+              currentAngle += (targetAngle - currentAngle) * 0.06;
+              const radius = 13.5 - (scrollPercent * 2.5);
+              
+              const parallaxX = mouseX * 2.2;
+              const parallaxY = -mouseY * 2.2;
+              const camX = Math.sin(currentAngle) * radius + parallaxX;
+              const camZ = Math.cos(currentAngle) * radius + parallaxY;
+              camera.position.set(camX, currentCameraY, camZ);
+              camera.lookAt(0, currentCameraY + 0.5, 0);
+              branchNodes.forEach((node, idx) => {
+                  const baseEmissive = 1.0 + Math.sin(elapsedTime * 2.5 + idx) * 0.4;
+                  node.material.emissiveIntensity = baseEmissive;
+              });
+              renderer.render(scene, camera);
+          }
+          animate();
+          window.addEventListener('resize', () => {
+              camera.aspect = window.innerWidth / window.innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight);
+              renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          });
+      });
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DLL83ZE977"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DLL83ZE977');
+  </script>
+  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TUYISENGE Jean Chrisostom - Immersive 3D Portfolio</title>
+  <!-- External Icon Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Inline CSS -->
+  <style>
+    :root {
+        /* Cyber Nature Dark Theme Palette */
+        --bg-dark: #05080c;
+        --primary: #10b981; /* Emerald tech-leaf green */
+        --primary-glow: rgba(16, 185, 129, 0.4);
+        --secondary: #06b6d4; /* Cyber cyan */
+        --secondary-glow: rgba(6, 182, 212, 0.4);
+        --accent: #f59e0b; /* Amber energy core */
+        --accent-glow: rgba(245, 158, 11, 0.4);
+        
+        --text-white: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-dark: #475569;
+        
+        /* Glassmorphism styling */
+        --glass-bg: rgba(10, 16, 26, 0.7);
+        --glass-border: rgba(16, 185, 129, 0.15);
+        --glass-border-focus: rgba(6, 182, 212, 0.5);
+        --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        
+        /* Transition presets */
+        --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-normal: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-slow: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-white);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    /* Fullscreen WebGL Canvas */
+    #webgl-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        pointer-events: auto; /* Allow dragging & hovering the 3D scene */
+    }
+    /* Container spacing */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        position: relative;
+        width: 100%;
+    }
+    /* Scroll Container */
+    #scroll-container {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        pointer-events: none; /* Fall-through mouse events to 3D canvas */
+    }
+    /* Transparent Header & Logo */
+    header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 1.5rem 0;
+        z-index: 999;
+        backdrop-filter: blur(8px);
+        background: rgba(5, 8, 12, 0.4);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: background var(--transition-normal), border var(--transition-normal);
+        pointer-events: auto;
+    }
+    header.scrolled {
+        background: rgba(5, 8, 12, 0.85);
+        border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+        backdrop-filter: blur(20px);
+    }
+    .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: auto;
+    }
+    .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .mobile-menu-btn {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--glass-border);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-white);
+        font-size: 1.2rem;
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .mobile-menu-btn:hover {
+        background: var(--primary);
+        box-shadow: 0 0 15px var(--primary-glow);
+        transform: scale(1.05);
+    }
+    .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        pointer-events: auto;
+    }
+    .logo-image {
+        height: 50px;
+        width: auto;
+        border-radius: 12px;
+        transition: transform var(--transition-normal);
+    }
+    .logo-container:hover .logo-image {
+        transform: rotate(5deg) scale(1.1);
+    }
+    .logo-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-decoration: none;
+        letter-spacing: 1px;
+    }
+    /* Nav links styling */
+    .nav-links {
+        display: flex;
+        gap: 1rem;
+        list-style: none;
+    }
+    .nav-links a {
+        color: var(--text-white);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        transition: all var(--transition-fast);
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        pointer-events: auto;
+    }
+    .nav-links a:hover {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+    .nav-links a.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: var(--bg-dark);
+        font-weight: 700;
+        border-color: transparent;
+        box-shadow: 0 4px 20px var(--primary-glow);
+    }
+    /* Glassmorphic Panel Design */
+    .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        box-shadow: var(--glass-shadow);
+        transition: border var(--transition-normal), box-shadow var(--transition-normal);
+    }
+    .glass:hover {
+        border-color: rgba(16, 185, 129, 0.35);
+        box-shadow: 0 20px 50px rgba(16, 185, 129, 0.1);
+    }
+    /* Sections - layout mapping */
+    .hero-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding-top: 8rem;
+        box-sizing: border-box;
+    }
+    .panel-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding: 6rem 0;
+        box-sizing: border-box;
+    }
+    /* Staggered Floating Cards */
+    .panel-card {
+        width: 60%;
+        padding: 3rem;
+        pointer-events: auto; /* Restore interactivity */
+        transition: transform var(--transition-normal), opacity var(--transition-normal);
+        opacity: 0.1;
+        transform: translateY(40px);
+    }
+    /* active panel visible state */
+    .panel-card.active-card {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .float-left {
+        margin-right: auto;
+    }
+    .float-right {
+        margin-left: auto;
+    }
+    /* Section Title styling */
+    .section-title {
+        font-size: 2.8rem;
+        margin-bottom: 0.75rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .section-subtitle {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+    }
+    /* Hero Content styling */
+    .hero-content {
+        max-width: 800px;
+        z-index: 10;
+        pointer-events: auto;
+    }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 0.6rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    }
+    .hero-title {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+        background: linear-gradient(135deg, var(--text-white) 0%, var(--primary) 50%, var(--secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+    /* Typing text animation */
+    .typing-container {
+        height: 40px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+    }
+    .typed-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--secondary);
+        text-shadow: 0 0 10px var(--secondary-glow);
+    }
+    .cursor {
+        display: inline-block;
+        width: 3px;
+        background-color: var(--secondary);
+        margin-left: 5px;
+        animation: blink 0.8s infinite;
+    }
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: var(--text-muted);
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+    }
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    /* Premium Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.9rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all var(--transition-fast);
+        cursor: pointer;
+        border: none;
+        font-family: 'Inter', sans-serif;
+        pointer-events: auto;
+    }
+    .btn:hover {
+        transform: translateY(-3px);
+    }
+    .btn:active {
+        transform: translateY(-1px);
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), #059669);
+        color: var(--bg-dark);
+        box-shadow: 0 8px 25px var(--primary-glow);
+    }
+    .btn-primary:hover {
+        box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6);
+    }
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-white);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-accent {
+        background: linear-gradient(135deg, var(--accent), #d97706);
+        color: var(--bg-dark);
+        box-shadow: 0 8px 25px var(--accent-glow);
+    }
+    .btn-accent:hover {
+        box-shadow: 0 12px 30px rgba(245, 158, 11, 0.6);
+    }
+    /* About Section layout */
+    .about-content-inner {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 3rem;
+        align-items: center;
+    }
+    .profile-image {
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid var(--glass-border);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+    }
+    .profile-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+        transition: transform var(--transition-normal);
+    }
+    .profile-image:hover img {
+        transform: scale(1.05);
+    }
+    .about-text h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1.2rem;
+        background: linear-gradient(135deg, var(--text-white), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .about-text p {
+        margin-bottom: 1.2rem;
+        color: var(--text-muted);
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+    .about-buttons {
+        margin-top: 1.5rem;
+    }
+    /* Skills Section Grid layout */
+    .skills-container-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    .skill-category-box h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.3rem;
+        margin-bottom: 1.2rem;
+        color: var(--text-white);
+    }
+    .skill-category-box i {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+    .skill-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .skill-item {
+        padding: 0.6rem 1.2rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--glass-border);
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .skill-item:hover {
+        transform: translateY(-3px);
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.2);
+    }
+    /* Projects grid (upper canopy) */
+    .projects-grid-3d {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    .project-card-3d {
+        padding: 2rem;
+        border-radius: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+    }
+    .project-card-3d:hover {
+        border-color: var(--secondary);
+        box-shadow: 0 10px 30px rgba(6, 182, 212, 0.15);
+    }
+    .project-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(6, 182, 212, 0.15);
+        border: 1px solid rgba(6, 182, 212, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: var(--secondary);
+        margin-bottom: 1.2rem;
+        box-shadow: 0 0 15px var(--secondary-glow);
+    }
+    .project-card-3d h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-white);
+    }
+    .project-card-3d p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+    }
+    .project-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .project-tag {
+        padding: 0.4rem 0.8rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .card-btn {
+        width: 100%;
+        padding: 0.7rem 1.5rem;
+        font-size: 0.9rem;
+    }
+    /* Contact Grid canopy setup */
+    .contact-grid-3d {
+        display: grid;
+        grid-template-columns: 1.2fr 1.8fr;
+        gap: 2rem;
+    }
+    .contact-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+    .contact-item-box {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.2rem;
+        border-radius: 16px;
+        pointer-events: auto;
+    }
+    .contact-item-box:hover {
+        border-color: var(--primary);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.1);
+    }
+    .contact-item-box .contact-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--primary);
+        flex-shrink: 0;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    }
+    .contact-details h3 {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: var(--text-white);
+    }
+    .contact-details p {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        word-break: break-all;
+    }
+    .contact-form-box {
+        padding: 2rem;
+        pointer-events: auto;
+    }
+    .contact-form-box h3 {
+        font-size: 1.4rem;
+        margin-bottom: 1.5rem;
+    }
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-white);
+    }
+    .form-control {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        background: rgba(5, 8, 12, 0.8);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        color: var(--text-white);
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+    }
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+    .form-feedback-alert {
+        margin-top: 1.2rem;
+        padding: 0.9rem 1.2rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+    /* Footer layout */
+    footer {
+        background: #020406;
+        padding: 3rem 0;
+        border-top: 1px solid rgba(16, 185, 129, 0.1);
+        pointer-events: auto;
+    }
+    .footer-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .social-links {
+        display: flex;
+        gap: 1.2rem;
+    }
+    .social-link {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-white);
+        font-size: 1.2rem;
+        text-decoration: none;
+        transition: all var(--transition-fast);
+    }
+    .social-link:hover {
+        transform: translateY(-5px);
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+    .copyright {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+    /* Floating Language Selector bottom right */
+    .language-selector {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        pointer-events: auto;
+    }
+    .language-btn {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.95rem;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg);
+        color: var(--primary);
+        box-shadow: var(--glass-shadow);
+        transition: all var(--transition-fast);
+        pointer-events: auto;
+    }
+    .language-btn:hover {
+        transform: scale(1.1) rotate(5deg);
+        border-color: var(--primary);
+        box-shadow: 0 0 20px var(--primary-glow);
+    }
+    .language-dropdown {
+        position: absolute;
+        bottom: 65px;
+        right: 0;
+        padding: 0.4rem;
+        display: none;
+        flex-direction: column;
+        gap: 0.4rem;
+        min-width: 130px;
+        border-radius: 14px;
+        pointer-events: auto;
+    }
+    .language-dropdown.active {
+        display: flex;
+    }
+    .language-option {
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-white);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .language-option:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--primary);
+        transform: translateX(-3px);
+    }
+    .language-option.active {
+        background: var(--primary);
+        color: var(--bg-dark);
+        font-weight: 700;
+    }
+    /* Loading Sprouter Screen */
+    .loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bg-dark);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .loading.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+    .spinner {
+        width: 70px;
+        height: 70px;
+        border: 3px solid rgba(16, 185, 129, 0.1);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 1.5rem;
+    }
+    .loading-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.2rem;
+        color: var(--primary);
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    /* Mobile Nav sliding drawer menu */
+    .mobile-nav {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 280px;
+        height: 100%;
+        background: rgba(5, 8, 12, 0.98);
+        backdrop-filter: blur(20px);
+        z-index: 1001;
+        transition: left var(--transition-normal);
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        border-right: 1px solid rgba(16, 185, 129, 0.2);
+        pointer-events: auto;
+    }
+    .mobile-nav.active {
+        left: 0;
+    }
+    .mobile-nav-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .close-menu-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-white);
+        font-size: 1.1rem;
+        cursor: pointer;
+    }
+    .mobile-nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+    .mobile-nav-links a {
+        color: var(--text-white);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.05rem;
+        padding: 0.8rem 1.2rem;
+        border-radius: 10px;
+        transition: all var(--transition-fast);
+        border: 1px solid transparent;
+    }
+    .mobile-nav-links a:hover,
+    .mobile-nav-links a.active {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.2);
+        color: var(--primary);
+    }
+    /* ==========================================================================
+       MEDIA QUERIES (Responsiveness & Mobile scaling down of Three.js details)
+       ========================================================================== */
+    @media (max-width: 1200px) {
+        .panel-card {
+            width: 70%;
+        }
+        
+        .hero-title {
+            font-size: 3.2rem;
+        }
+    }
+    @media (max-width: 992px) {
+        .mobile-menu-btn {
+            display: flex;
+        }
+        
+        .nav-links {
+            display: none;
+        }
+        
+        .panel-card {
+            width: 100%;
+            padding: 2rem;
+            margin: 0 auto;
+        }
+        
+        .about-content-inner {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        .profile-image {
+            max-width: 250px;
+            margin: 0 auto;
+        }
+        
+        .projects-grid-3d {
+            grid-template-columns: 1fr;
+        }
+        
+        .contact-grid-3d {
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+    }
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.6rem;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+        }
+        
+        .skills-container-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .language-selector {
+            bottom: 1.5rem;
+            right: 1.5rem;
+        }
+        
+        .hero-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+    }
+    @media (max-width: 576px) {
+        section {
+            padding: 4rem 1rem;
+        }
+        
+        .panel-card {
+            padding: 1.5rem;
+        }
+        
+        .logo-text {
+            font-size: 1.2rem;
+        }
+        
+        .logo-image {
+            height: 40px;
+        }
+    }
+  </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Sprouting the tech tree...</div>
+    </div>
+    
+    <!-- Fullscreen 3D WebGL Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+    
+    <!-- Fixed Navigation Header -->
+    <header id="mainHeader">
+        <div class="container nav-container">
+            <div class="nav-left">
+                <div class="mobile-menu-btn glass" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <div class="logo-container">
+                    <img src="https://i.postimg.cc/6pztt4bx/chrisostom.png" alt="Logo" class="logo-image">
+                    <a href="#home" class="logo-text">⚔️CHRISOSTOM⚔️</a>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#home" class="active">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <!-- Mobile Navigation Menu -->
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-header">
+            <div class="logo-container">
+                <img src="https://i.postimg.cc/6pztt4bx/chrisostom.png" alt="Logo" class="logo-image">
+                <div class="logo-text">CHRISOSTOM</div>
+            </div>
+            <button class="close-menu-btn" id="closeMenuBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-nav-links">
+            <a href="#home" class="active">Home</a>
+            <a href="#about">About</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </div>
+    <!-- Scrollable Content Panels -->
+    <main id="scroll-container">
+        
+        <!-- Section 1: Hero -->
+        <section id="home" class="hero-section">
+            <div class="container hero-content">
+                <span class="hero-badge" id="heroBadge">Web developer & Student-teacher</span>
+                <h1 class="hero-title" id="heroTitle">TUYISENGE Jean Chrisostom</h1>
+                <!-- Dynamic typing element -->
+                <div class="typing-container">
+                    <span id="typing-text" class="typed-text"></span><span class="cursor">&nbsp;</span>
+                </div>
+                <p class="hero-subtitle" id="heroSubtitle">Passionate Student Teacher & Web Developer creating innovative solutions for modern education and digital experiences.</p>
+                
+                <div class="hero-buttons">
+                    <a href="#about" class="btn btn-primary">
+                        <i class="fas fa-chevron-down"></i> <span id="btnStartClimbing">Start Climbing</span>
+                    </a>
+                    <a href="#projects" class="btn btn-secondary">
+                        <i class="fas fa-code"></i> <span id="btnProjects">View Projects</span>
+                    </a>
+                    <a href="https://wa.me/250796717230" target="_blank" class="btn btn-accent">
+                        <i class="fab fa-whatsapp"></i> <span id="btnWhatsapp">WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 2: About (The Trunk) -->
+        <section id="about" class="panel-section">
+            <div class="container">
+                <div class="panel-card glass float-left">
+                    <h2 class="section-title" id="aboutTitle">About Me</h2>
+                    <p class="section-subtitle" id="aboutSubtitle">Dedicated student teacher and developer passionate about creating impactful educational tools and experiences.</p>
+                    
+                    <div class="about-content-inner">
+                        <div class="profile-image">
+                            <img src="https://i.postimg.cc/rm0W2kJV/75632062c44a103be6e7dca1fa6ccfa8.jpg" alt="Jean Chrisostom">
+                        </div>
+                        <div class="about-text">
+                            <h3 id="aboutHeading">Student Teacher & Language Education Specialist</h3>
+                            <p id="aboutText1">I am a dedicated student teacher pursuing a Diploma in Language Education at TTC MUHANGA, with a passion for integrating technology into modern education. My journey combines pedagogical expertise with technical skills to create innovative learning solutions.</p>
+                            <p id="aboutText2">As a web developer, I focus on building tools that enhance educational experiences, like the Modern CV Builder project. I believe in the power of technology to transform how we teach and learn languages in the 21st century.</p>
+                            <p id="aboutText3">My approach combines disciplined work ethic, creative problem-solving, and a commitment to lifelong learning. I strive to create digital solutions that are both functional and beautiful, with user experience at the forefront.</p>
+                            <div class="about-buttons">
+                                <a href="mailto:tuyisengejeanchrisostome@gmail.com" class="btn btn-primary">
+                                    <i class="fas fa-envelope"></i> <span id="btnEmail">Email Me</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 3: Skills (First Branches) -->
+        <section id="skills" class="panel-section">
+            <div class="container">
+                <div class="panel-card glass float-right">
+                    <h2 class="section-title" id="skillsTitle">Skills & Expertise</h2>
+                    <p class="section-subtitle" id="skillsSubtitle">A blend of pedagogical knowledge and technical proficiency for modern education.</p>
+                    
+                    <div class="skills-container-grid">
+                        <div class="skill-category-box">
+                            <h3><i class="fas fa-chalkboard-teacher"></i> <span id="skillTeaching">Teaching Skills</span></h3>
+                            <div class="skill-items">
+                                <span class="skill-item" id="skill1">Lesson Planning</span>
+                                <span class="skill-item" id="skill2">Student-Centered Methods</span>
+                                <span class="skill-item" id="skill3">Educational Technology</span>
+                                <span class="skill-item" id="skill4">Classroom Management</span>
+                                <span class="skill-item" id="skill5">Assessment Design</span>
+                                <span class="skill-item" id="skill6">Differentiated Instruction</span>
+                            </div>
+                        </div>
+                        
+                        <div class="skill-category-box">
+                            <h3><i class="fas fa-code"></i> <span id="skillTechnical">Technical Skills</span></h3>
+                            <div class="skill-items">
+                                <span class="skill-item" id="skill7">HTML/CSS/JavaScript</span>
+                                <span class="skill-item" id="skill8">Web Development</span>
+                                <span class="skill-item" id="skill9">Responsive Design</span>
+                                <span class="skill-item" id="skill10">Git & GitHub</span>
+                                <span class="skill-item" id="skill11">MS Office Suite</span>
+                                <span class="skill-item" id="skill12">Google Workspace</span>
+                                <span class="skill-item" id="skill13">UI/UX Principles</span>
+                                <span class="skill-item" id="skill14">API Integration</span>
+                            </div>
+                        </div>
+                        
+                        <div class="skill-category-box">
+                            <h3><i class="fas fa-language"></i> <span id="skillLanguages">Languages</span></h3>
+                            <div class="skill-items">
+                                <span class="skill-item" id="skill15">Kinyarwanda (Native)</span>
+                                <span class="skill-item" id="skill16">English (Fluent)</span>
+                                <span class="skill-item" id="skill17">French (Intermediate)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="skill-category-box">
+                            <h3><i class="fas fa-users"></i> <span id="skillSoft">Soft Skills</span></h3>
+                            <div class="skill-items">
+                                <span class="skill-item" id="skill18">Communication</span>
+                                <span class="skill-item" id="skill19">Teamwork</span>
+                                <span class="skill-item" id="skill20">Problem Solving</span>
+                                <span class="skill-item" id="skill21">Time Management</span>
+                                <span class="skill-item" id="skill22">Creativity</span>
+                                <span class="skill-item" id="skill23">Adaptability</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 4: Projects (Upper Branches) -->
+        <section id="projects" class="panel-section">
+            <div class="container">
+                <div class="panel-card glass float-left">
+                    <h2 class="section-title" id="projectsTitle">My Projects</h2>
+                    <p class="section-subtitle" id="projectsSubtitle">Innovative solutions blending education and technology.</p>
+                    
+                    <div class="projects-grid-3d">
+                        <div class="project-card-3d glass">
+                            <div class="project-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <h3 id="project1Title">IMENA CV BUILDER</h3>
+                            <p id="project1Desc">A sophisticated web application for creating professional, modern resumes with real-time preview and multiple template options.</p>
+                            <div class="project-tags">
+                                <span class="project-tag">HTML/CSS</span>
+                                <span class="project-tag">JavaScript</span>
+                                <span class="project-tag">Responsive</span>
+                            </div>
+                            <a href="https://imena-cv-builder.netlify.app/" target="_blank" class="btn btn-primary card-btn">
+                                <i class="fas fa-external-link-alt"></i> <span id="btnLiveDemo">View</span>
+                            </a>
+                        </div>
+                        
+                        <div class="project-card-3d glass">
+                            <div class="project-icon">
+                                <i class="fas fa-school"></i>
+                            </div>
+                            <h3 id="project2Title">IMENA TRINITY COLLEGE</h3>
+                            <p id="project2Desc">A school project website for IMENA Trinity College showcasing educational programs, faculty, and student achievements.</p>
+                            <div class="project-tags">
+                                <span class="project-tag">School Project</span>
+                                <span class="project-tag">Education</span>
+                                <span class="project-tag">Web Dev</span>
+                            </div>
+                            <a href="https://stomcodev.github.io/IMENA-TRINITY-COLLEGE/" target="_blank" class="btn btn-primary card-btn">
+                                <i class="fas fa-external-link-alt"></i> <span id="btnLiveDemo2">View</span>
+                            </a>
+                        </div>
+                        
+                        <div class="project-card-3d glass">
+                            <div class="project-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h3>ChrisostomAi</h3>
+                            <p>Another innovative project by Chrisostom – explore AI-powered learning tools and interactive web experiments.</p>
+                            <div class="project-tags">
+                                <span class="project-tag">AI Tech</span>
+                                <span class="project-tag">JavaScript</span>
+                                <span class="project-tag">Education</span>
+                            </div>
+                            <a href="https://stomcodev.github.io/ChrisostomAi/" target="_blank" class="btn btn-primary card-btn">
+                                <i class="fas fa-external-link-alt"></i> <span>View Project</span>
+                            </a>
+                        </div>
+                        
+                        <div class="project-card-3d glass">
+                            <div class="project-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h3 id="project3Title">Teacher Toolkit</h3>
+                            <p id="project3Desc">A collection of digital tools for educators including lesson planners, assessment creators, and classroom management utilities.</p>
+                            <div class="project-tags">
+                                <span class="project-tag">EdTech</span>
+                                <span class="project-tag">Productivity</span>
+                                <span class="project-tag">Web App</span>
+                            </div>
+                            <a href="#" class="btn btn-secondary card-btn">
+                                <i class="fas fa-code"></i> <span id="btnViewCode">View Code</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 5: Contact (The Canopy / Top) -->
+        <section id="contact" class="panel-section">
+            <div class="container">
+                <div class="panel-card glass float-right">
+                    <h2 class="section-title" id="contactTitle">Get In Touch</h2>
+                    <p class="section-subtitle" id="contactSubtitle">Let's connect and discuss how we can work together to create impactful educational solutions.</p>
+                    
+                    <div class="contact-grid-3d">
+                        <div class="contact-info-list">
+                            <div class="contact-item-box glass">
+                                <div class="contact-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h3 id="contactEmail">Email</h3>
+                                    <p>tuyisengejeanchrisostome@gmail.com</p>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-item-box glass">
+                                <div class="contact-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h3 id="contactPhone">Phone / WhatsApp</h3>
+                                    <p>+250796717230</p>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-item-box glass">
+                                <div class="contact-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h3 id="contactLocation">Location</h3>
+                                    <p>Karumuna Village, Ntarama, Bugesera, Rwanda</p>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-item-box glass">
+                                <div class="contact-icon">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h3 id="contactEducation">Education</h3>
+                                    <p>TTC Muhanga - Language Education (2025-2026)</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-form-box glass">
+                            <h3 id="formTitle">Send Me a Message</h3>
+                            <form id="messageForm">
+                                <div class="form-group">
+                                    <label for="name" id="formName">Your Name</label>
+                                    <input type="text" id="name" class="form-control" placeholder="Enter your name" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="email" id="formEmail">Your Email</label>
+                                    <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="subject" id="formSubject">Subject</label>
+                                    <input type="text" id="subject" class="form-control" placeholder="Enter subject" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="message" id="formMessageLabel">Your Message</label>
+                                    <textarea id="message" class="form-control" placeholder="Enter your message..." required></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    <i class="fas fa-paper-plane"></i> <span id="btnSendMessage">Send Message</span>
+                                </button>
+                                
+                                <div id="formMessage" class="form-feedback-alert" style="display: none;"></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer>
+            <div class="container footer-content">
+                <div class="social-links">
+                    <a href="https://www.instagram.com/blad.rw/" target="_blank" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://www.facebook.com/tuyisengejeanchrisostom" target="_blank" class="social-link">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="https://wa.me/250796717230" target="_blank" class="social-link">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                    <a href="mailto:tuyisengejeanchrisostome@gmail.com" class="social-link">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+                <p class="copyright" id="copyright">© 2026 TUYISENGE Jean Chrisostom. All rights reserved.</p>
+            </div>
+        </footer>
+    </main>
+    <!-- Language Selector Floating Badge -->
+    <div class="language-selector">
+        <div class="language-btn glass" id="languageBtn">
+            EN
+        </div>
+        <div class="language-dropdown glass" id="languageDropdown">
+            <div class="language-option active" data-lang="en">
+                <i class="fas fa-globe-americas"></i> English
+            </div>
+            <div class="language-option" data-lang="rw">
+                <i class="fas fa-globe-africa"></i> Kinyarwanda
+            </div>
+            <div class="language-option" data-lang="fr">
+                <i class="fas fa-globe-europe"></i> Français
+            </div>
+        </div>
+    </div>
+    <!-- Scripts: Three.js and GSAP via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Inline JavaScript -->
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+          // 1. TYPING TEXT ANIMATION
+          const words = ["Web Developer", "Student Teacher", "ICT Specialist", "Language Educator"];
+          let wordIndex = 0;
+          let charIndex = 0;
+          let isDeleting = false;
+          const typingSpan = document.getElementById('typing-text');
+          
+          function typeEffect() {
+              if (!typingSpan) return;
+              const currentWord = words[wordIndex];
+              
+              if (isDeleting) {
+                  typingSpan.textContent = currentWord.substring(0, charIndex - 1);
+                  charIndex--;
+              } else {
+                  typingSpan.textContent = currentWord.substring(0, charIndex + 1);
+                  charIndex++;
+              }
+              
+              let typeSpeed = isDeleting ? 40 : 80;
+              
+              if (!isDeleting && charIndex === currentWord.length) {
+                  typeSpeed = 2000;
+                  isDeleting = true;
+              } else if (isDeleting && charIndex === 0) {
+                  isDeleting = false;
+                  wordIndex = (wordIndex + 1) % words.length;
+                  typeSpeed = 500;
+              }
+              
+              setTimeout(typeEffect, typeSpeed);
+          }
+          setTimeout(typeEffect, 1000);
+          // 2. MULTI-LANGUAGE SYSTEM
+          const translations = {
+              en: {
+                  heroBadge: "Web developer & Student-teacher",
+                  heroTitle: "TUYISENGE Jean Chrisostom",
+                  heroSubtitle: "Passionate Student Teacher & Web Developer creating innovative solutions for modern education and digital experiences.",
+                  btnStartClimbing: "Start Climbing",
+                  btnProjects: "View Projects",
+                  btnWhatsapp: "WhatsApp",
+                  
+                  aboutTitle: "About Me",
+                  aboutSubtitle: "Dedicated student teacher and developer passionate about creating impactful educational tools and experiences.",
+                  aboutHeading: "Student Teacher & Language Education Specialist",
+                  aboutText1: "I am a dedicated student teacher pursuing a Diploma in Language Education at TTC MUHANGA, with a passion for integrating technology into modern education. My journey combines pedagogical expertise with technical skills to create innovative learning solutions.",
+                  aboutText2: "As a web developer, I focus on building tools that enhance educational experiences, like the Modern CV Builder project. I believe in the power of technology to transform how we teach and learn languages in the 21st century.",
+                  aboutText3: "My approach combines disciplined work ethic, creative problem-solving, and a commitment to lifelong learning. I strive to create digital solutions that are both functional and beautiful, with user experience at the forefront.",
+                  btnEmail: "Email Me",
+                  
+                  skillsTitle: "Skills & Expertise",
+                  skillsSubtitle: "A blend of pedagogical knowledge and technical proficiency for modern education.",
+                  skillTeaching: "Teaching Skills",
+                  skillTechnical: "Technical Skills",
+                  skillLanguages: "Languages",
+                  skillSoft: "Soft Skills",
+                  
+                  skill1: "Lesson Planning", skill2: "Student-Centered Methods", skill3: "Educational Technology",
+                  skill4: "Classroom Management", skill5: "Assessment Design", skill6: "Differentiated Instruction",
+                  skill7: "HTML/CSS/JavaScript", skill8: "Web Development", skill9: "Responsive Design",
+                  skill10: "Git & GitHub", skill11: "MS Office Suite", skill12: "Google Workspace",
+                  skill13: "UI/UX Principles", skill14: "API Integration", 
+                  skill15: "Kinyarwanda (Native)", skill16: "English (Fluent)", skill17: "French (Intermediate)", 
+                  skill18: "Communication", skill19: "Teamwork", skill20: "Problem Solving", 
+                  skill21: "Time Management", skill22: "Creativity", skill23: "Adaptability",
+                  
+                  projectsTitle: "My Projects",
+                  projectsSubtitle: "Innovative solutions blending education and technology.",
+                  project1Title: "IMENA CV BUILDER",
+                  project1Desc: "A sophisticated web application for creating professional, modern resumes with real-time preview and multiple template options.",
+                  project2Title: "IMENA TRINITY COLLEGE",
+                  project2Desc: "A school project website for IMENA Trinity College showcasing educational programs, faculty, and student achievements.",
+                  project3Title: "Teacher Toolkit",
+                  project3Desc: "A collection of digital tools for educators including lesson planners, assessment creators, and classroom management utilities.",
+                  btnLiveDemo: "View",
+                  btnLiveDemo2: "View",
+                  btnViewCode: "View Code",
+                  
+                  contactTitle: "Get In Touch",
+                  contactSubtitle: "Let's connect and discuss how we can work together to create impactful educational solutions.",
+                  contactEmail: "Email",
+                  contactPhone: "Phone / WhatsApp",
+                  contactLocation: "Location",
+                  contactEducation: "Education",
+                  formTitle: "Send Me a Message",
+                  formName: "Your Name",
+                  formEmail: "Your Email",
+                  formSubject: "Subject",
+                  formMessageLabel: "Your Message",
+                  btnSendMessage: "Send Message",
+                  copyright: "© 2026 TUYISENGE Jean Chrisostom. All rights reserved.",
+                  formSuccess: "Message prepared! Redirecting you to send...",
+                  formChoice: "How would you like to send your message?\n\nPress OK for Email, Cancel for WhatsApp."
+              },
+              rw: {
+                  heroBadge: "Umuhanga muri ICT & Umwarimu",
+                  heroTitle: "TUYISENGE Jean Chrisostom",
+                  heroSubtitle: "Umwarimu ushishikajwe no gukora ibikoresho bya tekinoloji n'ubushakashatsi bw'ikoranabuhanga mu burezi.",
+                  btnStartClimbing: "Tangira Kurira",
+                  btnProjects: "Reba Ibikorwa",
+                  btnWhatsapp: "WhatsApp",
+                  
+                  aboutTitle: "Ibyerekeye Njye",
+                  aboutSubtitle: "Umwarimu w'inyigisho n'umuhanga mu ikoranabuhanga ushishikajwe no gukora ibikoresho by'uburezi biha agaciro.",
+                  aboutHeading: "Umwarimu & Umuhanga mu Ikoranabuhanga",
+                  aboutText1: "Ndi umwarimu ushishikajwe gushaka Diplome mu Burezi bwa Porogaramu mu TTC MUHANGA, nshishikarira kuvanga ikoranabuhanga mu burezi bw'iki gihe. Inzira yanjye ivanga ubumenyi bw'uburezi n'ubuhanga mu ikoranabuhanga kugirango nkore ibikoresho bishya byo kwiga.",
+                  aboutText2: "Nk'umuhanga mu ikoranabuhanga, nshishikarira gukora ibikoresho bijyanye no kwiga, nka proje ya Modern CV Builder. Ndemera ingufu za tekinoloji zo guhindura uko twigisha kandi dukora porogaramu mu kinyejana cya 21.",
+                  aboutText3: "Uburyo bwanjye buvanga umuco wo gukora neza, gukemura ibibazo mu buryo bwa kreative, no kwiyemeza gushaka ubumenyi buhoraho. Nshishikarira gukora ibikoresho bya digitale biba byiza kandi bikora neza, haba mu gukoresha.",
+                  btnEmail: "Koherereza Email",
+                  
+                  skillsTitle: "Ubumenyi & Ubuhanga",
+                  skillsSubtitle: "Ubumenyi bw'uburezi hamwe n'ubuhanga mu ikoranabuhanga bukorerwa uburezi bw'iki gihe.",
+                  skillTeaching: "Ubumenyi bwo Kwigisha",
+                  skillTechnical: "Ubuhanga mu Ikoranabuhanga",
+                  skillLanguages: "Indimi",
+                  skillSoft: "Ubumenyi bw'umuco",
+                  
+                  skill1: "Gutegura amasomo", skill2: "Uburyo bwa Kwiga", skill3: "Ikoranabuhanga mu Burezi",
+                  skill4: "Gucunga ishuri", skill5: "Gutegura ibyemezo", skill6: "Kwigisha mu buryo butandukanye",
+                  skill7: "HTML/CSS/JavaScript", skill8: "Gukora urubuga", skill9: "Gutegura urubuga",
+                  skill10: "Git & GitHub", skill11: "Microsoft Office", skill12: "Google Workspace",
+                  skill13: "Imiterere y'urubuga", skill14: "Kuvanga porogaramu", 
+                  skill15: "Ikinyarwanda (Cy'umwimerere)", skill16: "Icyongereza (Neza)", skill17: "Igifaransa (Hagati)", 
+                  skill18: "Kuvugisha", skill19: "Gukorera hamwe", skill20: "Gukemura ibibazo", 
+                  skill21: "Gucunga igihe", skill22: "Ubuhanga", skill23: "Kwirinda",
+                  
+                  projectsTitle: "Ibikorwa Byanjye",
+                  projectsSubtitle: "Ibikoresho bishya bivanga uburezi n'ikoranabuhanga.",
+                  project1Title: "IMENA CV BUILDER",
+                  project1Desc: "Porogaramu ya web y'icyorezo yo gukora CV nziza z'umwuga zireba ibintu byose mu gihe.",
+                  project2Title: "IMENA TRINITY COLLEGE",
+                  project2Desc: "Urupapuro rw'ishuri rwa IMENA Trinity College rwereka porogaramu z'uburezi, abarimu, n'ibyo abanyeshuri bagezeho.",
+                  project3Title: "Ibikoresho by'Umwarimu",
+                  project3Desc: "Ibikoresho bya digitale by'abarimu birimo gutegura amasomo, gukora ibyemezo, n'ibikoresho byo gukora ishuri.",
+                  btnLiveDemo: "Reba Demo",
+                  btnLiveDemo2: "Reba Demo",
+                  btnViewCode: "Reba Kode",
+                  
+                  contactTitle: "Twandikire",
+                  contactSubtitle: "Twunganire tuganire uburyo dushobora gukorana mu gukora ibikoresho by'uburezi biha agaciro.",
+                  contactEmail: "Email",
+                  contactPhone: "Telefone / WhatsApp",
+                  contactLocation: "Aho uri",
+                  contactEducation: "Amashuri",
+                  formTitle: "Koherereza Ubutumwa",
+                  formName: "Izina Ryawe",
+                  formEmail: "Email Yawe",
+                  formSubject: "Intego",
+                  formMessageLabel: "Ubutumwa Bwawe",
+                  btnSendMessage: "Kohereza Ubutumwa",
+                  copyright: "© 2026 TUYISENGE Jean Chrisostom. Amahoro yose aracyari.",
+                  formSuccess: "Ubutumwa bwateguwe! Uracyoherezwa...",
+                  formChoice: "Ushaka kohereza ubutumwa gute?\n\nKanda OK kuri Email, cyangwa ukanze Cancel kuri WhatsApp."
+              },
+              fr: {
+                  heroBadge: "Développeur & Éducateur",
+                  heroTitle: "TUYISENGE Jean Chrisostom",
+                  heroSubtitle: "Étudiant enseignant passionné et développeur web créant des solutions innovantes pour l'éducation moderne et les expériences numériques.",
+                  btnStartClimbing: "Commencer à grimper",
+                  btnProjects: "Voir les Projets",
+                  btnWhatsapp: "WhatsApp",
+                  
+                  aboutTitle: "À Propos de Moi",
+                  aboutSubtitle: "Étudiant enseignant et développeur passionné par la création d'outils éducatifs impactants et d'expériences significatives.",
+                  aboutHeading: "Étudiant Enseignant & Spécialiste en Éducation Linguistique",
+                  aboutText1: "Je suis un étudiant enseignant dédié poursuivant un Diplôme en Éducation Linguistique au TTC MUHANGA, avec une passion pour intégrer la technologie dans l'éducation moderne. Mon parcours combine l'expertise pédagogique avec les compétences techniques pour créer des solutions d'apprentissage innovantes.",
+                  aboutText2: "En tant que développeur web, je me concentre sur la construction d'outils qui améliorent les expériences éducatives, comme le projet Modern CV Builder. Je crois au pouvoir de la technologie pour transformer la façon dont nous enseignons et apprenons les langues au 21ème siècle.",
+                  aboutText3: "Mon approche combine une éthique de travail disciplinée, une résolution créative de problèmes et un engagement envers l'apprentissage tout au long de la vie. Je m'efforce de créer des solutions numériques à la fois fonctionnelles et esthétiques, avec l'expérience utilisateur au premier plan.",
+                  btnEmail: "Envoyer un Email",
+                  
+                  skillsTitle: "Compétences & Expertise",
+                  skillsSubtitle: "Un mélange de connaissances pédagogiques et de compétences techniques pour l'éducation moderne.",
+                  skillTeaching: "Compétences Pédagogiques",
+                  skillTechnical: "Compétences Techniques",
+                  skillLanguages: "Langues",
+                  skillSoft: "Compétences Douces",
+                  
+                  skill1: "Planification des Leçons", skill2: "Méthodes Centrées", skill3: "Technologie Éducative",
+                  skill4: "Gestion de Classe", skill5: "Conception d'Évaluations", skill6: "Enseignement Différencié",
+                  skill7: "HTML/CSS/JavaScript", skill8: "Développement Web", skill9: "Design Responsive",
+                  skill10: "Git & GitHub", skill11: "Suite Microsoft Office", skill12: "Google Workspace",
+                  skill13: "Principes UI/UX", skill14: "Intégration d'API", 
+                  skill15: "Kinyarwanda (Natif)", skill16: "Anglais (Courant)", skill17: "Français (Intermédiaire)", 
+                  skill18: "Communication", skill19: "Travail d'Équipe", skill20: "Résolution", 
+                  skill21: "Gestion du Temps", skill22: "Créativité", skill23: "Adaptabilité",
+                  
+                  projectsTitle: "Mes Projets",
+                  projectsSubtitle: "Solutions innovantes mélangeant éducation et technologie.",
+                  project1Title: "Modern CV Builder",
+                  project1Desc: "Une application web sophistiquée pour créer des CV professionnels et modernes avec prévisualisation en temps réel et plusieurs options de modèles.",
+                  project2Title: "IMENA Trinity College",
+                  project2Desc: "Un site web de projet scolaire pour IMENA Trinity College présentant les programmes éducatifs, le corps professoral et les réalisations des étudiants.",
+                  project3Title: "Boîte à Outils de l'Enseignant",
+                  project3Desc: "Une collection d'outils numériques pour les éducateurs incluant des planificateurs de leçons, des créateurs d'évaluations et des utilitaires de gestion de classe.",
+                  btnLiveDemo: "Démo",
+                  btnLiveDemo2: "Démo",
+                  btnViewCode: "Voir le Code",
+                  
+                  contactTitle: "Me Contacter",
+                  contactSubtitle: "Connectons-nous et discutons de la façon dont nous pouvons travailler ensemble pour créer des solutions éducatives impactantes.",
+                  contactEmail: "Email",
+                  contactPhone: "Téléphone / WhatsApp",
+                  contactLocation: "Localisation",
+                  contactEducation: "Éducation",
+                  formTitle: "Envoyez-moi un Message",
+                  formName: "Votre Nom",
+                  formEmail: "Votre Email",
+                  formSubject: "Sujet",
+                  formMessageLabel: "Votre Message",
+                  btnSendMessage: "Envoyer le Message",
+                  copyright: "© 2026 TUYISENGE Jean Chrisostom. Tous droits réservés.",
+                  formSuccess: "Message préparé ! Redirection...",
+                  formChoice: "Comment souhaitez-vous envoyer votre message ?\n\nCliquez sur OK pour l'Email, ou Annuler pour WhatsApp."
+              }
+          };
+          let currentLang = localStorage.getItem('language') || 'en';
+          const languageBtn = document.getElementById('languageBtn');
+          const languageDropdown = document.getElementById('languageDropdown');
+          const languageOptions = document.querySelectorAll('.language-option');
+          function updateLanguage(lang) {
+              currentLang = lang;
+              localStorage.setItem('language', lang);
+              
+              Object.keys(translations[lang]).forEach(key => {
+                  const el = document.getElementById(key);
+                  if (el) {
+                      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                          el.placeholder = translations[lang][key];
+                      } else {
+                          el.textContent = translations[lang][key];
+                      }
+                  }
+              });
+              const navKeys = ['Home', 'About', 'Skills', 'Projects', 'Contact'];
+              const navLinks = document.querySelectorAll('.nav-links a');
+              const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
+              navLinks.forEach((link, idx) => {
+                  if (navKeys[idx]) link.textContent = navKeys[idx];
+              });
+              mobileNavLinks.forEach((link, idx) => {
+                  if (navKeys[idx]) link.textContent = navKeys[idx];
+              });
+              if (languageBtn) languageBtn.textContent = lang.toUpperCase();
+          }
+          if (languageBtn) {
+              languageBtn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  languageDropdown.classList.toggle('active');
+              });
+          }
+          languageOptions.forEach(opt => {
+              opt.addEventListener('click', () => {
+                  const lang = opt.dataset.lang;
+                  updateLanguage(lang);
+                  languageOptions.forEach(o => o.classList.remove('active'));
+                  opt.classList.add('active');
+                  languageDropdown.classList.remove('active');
+              });
+          });
+          document.addEventListener('click', () => {
+              if (languageDropdown) languageDropdown.classList.remove('active');
+          });
+          updateLanguage(currentLang);
+          // 3. NAVIGATION DRAWER & SCROLL EVENTS
+          const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+          const mobileNav = document.getElementById('mobileNav');
+          const closeMenuBtn = document.getElementById('closeMenuBtn');
+          const header = document.getElementById('mainHeader');
+          if (mobileMenuBtn && mobileNav) {
+              mobileMenuBtn.addEventListener('click', () => {
+                  mobileNav.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+              });
+          }
+          if (closeMenuBtn && mobileNav) {
+              closeMenuBtn.addEventListener('click', () => {
+                  mobileNav.classList.remove('active');
+                  document.body.style.overflow = '';
+              });
+          }
+          document.querySelectorAll('.mobile-nav-links a').forEach(link => {
+              link.addEventListener('click', () => {
+                  if (mobileNav) mobileNav.classList.remove('active');
+                  document.body.style.overflow = '';
+              });
+          });
+          window.addEventListener('scroll', () => {
+              if (header) {
+                  if (window.scrollY > 50) {
+                      header.classList.add('scrolled');
+                  } else {
+                      header.classList.remove('scrolled');
+                  }
+              }
+          });
+          // 4. CONTACT FORM ACTION HANDLING
+          const messageForm = document.getElementById('messageForm');
+          const formMessage = document.getElementById('formMessage');
+          const emailInput = document.getElementById('email');
+          if (emailInput) {
+              emailInput.addEventListener('blur', function() {
+                  const email = this.value.trim();
+                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  if (email && emailRegex.test(email)) {
+                      this.style.borderColor = '#10b981';
+                      this.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.2)';
+                  } else if (email) {
+                      this.style.borderColor = '#ef4444';
+                      this.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.2)';
+                  }
+              });
+              
+              emailInput.addEventListener('focus', function() {
+                  this.style.borderColor = '';
+                  this.style.boxShadow = '';
+              });
+          }
+          if (messageForm) {
+              messageForm.addEventListener('submit', function(e) {
+                  e.preventDefault();
+                  
+                  const name = document.getElementById('name').value;
+                  const email = document.getElementById('email').value;
+                  const subject = document.getElementById('subject').value;
+                  const messageText = document.getElementById('message').value;
+                  
+                  const mailtoLink = `mailto:tuyisengejeanchrisostome@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${messageText}`)}`;
+                  const whatsappMessage = `*New Message from 3D Portfolio*\n\n*Name:* ${name}\n*Email:* ${email}\n*Subject:* ${subject}\n\n*Message:*\n${messageText}`;
+                  const whatsappLink = `https://wa.me/250796717230?text=${encodeURIComponent(whatsappMessage)}`;
+                  
+                  if (formMessage) {
+                      formMessage.textContent = translations[currentLang].formSuccess;
+                      formMessage.style.color = "#10b981";
+                      formMessage.style.backgroundColor = "rgba(16, 185, 129, 0.1)";
+                      formMessage.style.border = "1px solid rgba(16, 185, 129, 0.3)";
+                      formMessage.style.display = "block";
+                  }
+                  
+                  setTimeout(() => {
+                      const choice = confirm(translations[currentLang].formChoice);
+                      if (choice) {
+                          window.open(mailtoLink, '_blank');
+                      } else {
+                          window.open(whatsappLink, '_blank');
+                      }
+                      
+                      setTimeout(() => {
+                          messageForm.reset();
+                          if (formMessage) formMessage.style.display = "none";
+                          if (emailInput) {
+                              emailInput.style.borderColor = '';
+                              emailInput.style.boxShadow = '';
+                          }
+                      }, 2000);
+                  }, 600);
+              });
+          }
+          setTimeout(() => {
+              const loader = document.getElementById('loading');
+              if (loader) loader.classList.add('hidden');
+          }, 1500);
+          // 5. IMMERSIVE THREE.JS 3D TECH-TREE SCENE
+          const canvas = document.getElementById('webgl-canvas');
+          if (!canvas) return;
+          const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          const scene = new THREE.Scene();
+          
+          const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+          camera.position.set(0, 2, 14);
+          const ambientLight = new THREE.AmbientLight(0x0a0f1d, 1.5);
+          scene.add(ambientLight);
+          const moonLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
+          moonLight.position.set(10, 20, 10);
+          scene.add(moonLight);
+          const lights = [
+              { y: 8, color: 0x10b981, intensity: 2, distance: 10 },
+              { y: 18, color: 0x06b6d4, intensity: 2, distance: 10 },
+              { y: 28, color: 0xa855f7, intensity: 2, distance: 10 },
+              { y: 38, color: 0xf59e0b, intensity: 2.5, distance: 12 }
+          ];
+          const pointLights = [];
+          lights.forEach(l => {
+              const pLight = new THREE.PointLight(l.color, l.intensity, l.distance);
+              pLight.position.set(0, l.y, 0);
+              scene.add(pLight);
+              pointLights.push(pLight);
+          });
+          const treeGroup = new THREE.Group();
+          scene.add(treeGroup);
+          const trunkMaterial = new THREE.MeshStandardMaterial({
+              color: 0x070c14,
+              roughness: 0.5,
+              metalness: 0.9,
+          });
+          const wireframeMaterial = new THREE.MeshBasicMaterial({
+              color: 0x10b981,
+              wireframe: true,
+              transparent: true,
+              opacity: 0.15
+          });
+          const branchMaterial = new THREE.MeshStandardMaterial({
+              color: 0x0b1320,
+              roughness: 0.6,
+              metalness: 0.8
+          });
+          const trunkHeight = 45;
+          const trunkSegments = 10;
+          const segmentHeight = trunkHeight / trunkSegments;
+          for (let i = 0; i < trunkSegments; i++) {
+              const radiusBottom = 1.0 - (i * 0.08);
+              const radiusTop = 1.0 - ((i + 1) * 0.08);
+              
+              const geom = new THREE.CylinderGeometry(radiusTop, radiusBottom, segmentHeight, 8);
+              const mesh = new THREE.Mesh(geom, trunkMaterial);
+              mesh.position.y = (i * segmentHeight) + (segmentHeight / 2);
+              treeGroup.add(mesh);
+              
+              const wireMesh = new THREE.Mesh(geom, wireframeMaterial);
+              wireMesh.position.y = mesh.position.y;
+              treeGroup.add(wireMesh);
+          }
+          const ringMaterial = new THREE.MeshBasicMaterial({
+              color: 0x06b6d4,
+              transparent: true,
+              opacity: 0.4
+          });
+          
+          for (let y = 3; y < trunkHeight; y += 4) {
+              const ringScale = 1.15 - (y * 0.015);
+              const ringGeom = new THREE.TorusGeometry(ringScale, 0.04, 8, 24);
+              const ring = new THREE.Mesh(ringGeom, ringMaterial);
+              ring.rotation.x = Math.PI / 2;
+              ring.position.y = y;
+              treeGroup.add(ring);
+          }
+          const branchConfigs = [
+              { y: 8, angle: 0, length: 4.5, color: 0x10b981 },
+              { y: 18, angle: Math.PI / 2, length: 4.2, color: 0x06b6d4 },
+              { y: 28, angle: Math.PI, length: 4.0, color: 0xa855f7 },
+              { y: 38, angle: Math.PI * 1.5, length: 3.8, color: 0xf59e0b }
+          ];
+          const branchNodes = [];
+          branchConfigs.forEach(b => {
+              const branchGeom = new THREE.CylinderGeometry(0.12, 0.25, b.length, 6);
+              const branch = new THREE.Mesh(branchGeom, branchMaterial);
+              
+              branch.rotation.z = Math.PI / 2;
+              branch.rotation.y = b.angle;
+              
+              const xOffset = Math.sin(b.angle) * (b.length / 2);
+              const zOffset = Math.cos(b.angle) * (b.length / 2);
+              branch.position.set(xOffset, b.y, zOffset);
+              
+              treeGroup.add(branch);
+              const nodeGeom = new THREE.SphereGeometry(0.5, 16, 16);
+              const nodeMat = new THREE.MeshStandardMaterial({
+                  color: b.color,
+                  emissive: b.color,
+                  emissiveIntensity: 1.0,
+                  roughness: 0.2,
+                  metalness: 0.8
+              });
+              const node = new THREE.Mesh(nodeGeom, nodeMat);
+              
+              const nodeX = Math.sin(b.angle) * b.length;
+              const nodeZ = Math.cos(b.angle) * b.length;
+              node.position.set(nodeX, b.y, nodeZ);
+              treeGroup.add(node);
+              branchNodes.push(node);
+              const particleCount = 120;
+              const particleGeom = new THREE.BufferGeometry();
+              const positions = new Float32Array(particleCount * 3);
+              const colors = new Float32Array(particleCount * 3);
+              
+              const c = new THREE.Color(b.color);
+              for (let i = 0; i < particleCount; i++) {
+                  const theta = Math.random() * Math.PI * 2;
+                  const phi = Math.acos((Math.random() * 2) - 1);
+                  const radius = 0.6 + Math.random() * 1.5;
+                  positions[i * 3] = nodeX + radius * Math.sin(phi) * Math.sin(theta);
+                  positions[i * 3 + 1] = b.y + radius * Math.cos(phi);
+                  positions[i * 3 + 2] = nodeZ + radius * Math.sin(phi) * Math.cos(theta);
+                  colors[i * 3] = c.r + (Math.random() - 0.5) * 0.15;
+                  colors[i * 3 + 1] = c.g + (Math.random() - 0.5) * 0.15;
+                  colors[i * 3 + 2] = c.b + (Math.random() - 0.5) * 0.15;
+              }
+              particleGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+              particleGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+              const pCanvas = document.createElement('canvas');
+              pCanvas.width = 16;
+              pCanvas.height = 16;
+              const ctx = pCanvas.getContext('2d');
+              const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+              grad.addColorStop(0, 'rgba(255,255,255,1)');
+              grad.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, 16, 16);
+              const pTexture = new THREE.CanvasTexture(pCanvas);
+              const pMaterial = new THREE.PointsMaterial({
+                  size: 0.15,
+                  map: pTexture,
+                  vertexColors: true,
+                  transparent: true,
+                  blending: THREE.AdditiveBlending,
+                  depthWrite: false,
+                  opacity: 0.8
+              });
+              const points = new THREE.Points(particleGeom, pMaterial);
+              treeGroup.add(points);
+          });
+          const starCount = 350;
+          const starGeom = new THREE.BufferGeometry();
+          const starPositions = new Float32Array(starCount * 3);
+          for (let i = 0; i < starCount; i++) {
+              const radius = 8 + Math.random() * 20;
+              const angle = Math.random() * Math.PI * 2;
+              
+              starPositions[i * 3] = Math.sin(angle) * radius;
+              starPositions[i * 3 + 1] = Math.random() * trunkHeight;
+              starPositions[i * 3 + 2] = Math.cos(angle) * radius;
+          }
+          starGeom.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+          const sCanvas = document.createElement('canvas');
+          sCanvas.width = 16;
+          sCanvas.height = 16;
+          const sCtx = sCanvas.getContext('2d');
+          const sGrad = sCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
+          sGrad.addColorStop(0, 'rgba(255,255,255,0.9)');
+          sGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          sCtx.fillStyle = sGrad;
+          sCtx.fillRect(0, 0, 16, 16);
+          const starTexture = new THREE.CanvasTexture(sCanvas);
+          const starMaterial = new THREE.PointsMaterial({
+              size: 0.12,
+              map: starTexture,
+              color: 0x06b6d4,
+              transparent: true,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false,
+              opacity: 0.6
+          });
+          const starParticles = new THREE.Points(starGeom, starMaterial);
+          scene.add(starParticles);
+          let scrollPercent = 0;
+          let targetCameraY = 2;
+          let targetAngle = 0;
+          
+          let currentCameraY = 2;
+          let currentAngle = 0;
+          
+          let mouseX = 0;
+          let mouseY = 0;
+          
+          document.addEventListener('mousemove', (e) => {
+              mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+              mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+          });
+          const sections = document.querySelectorAll('section');
+          const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+          function handleScrollTriggers() {
+              const currentScroll = window.scrollY;
+              const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+              scrollPercent = totalHeight > 0 ? currentScroll / totalHeight : 0;
+              targetCameraY = 2 + (scrollPercent * 38);
+              targetAngle = scrollPercent * (Math.PI * 1.75);
+              let currentSectionId = '';
+              sections.forEach((sec) => {
+                  const top = sec.offsetTop;
+                  if (currentScroll >= top - 250) {
+                      currentSectionId = sec.getAttribute('id');
+                  }
+              });
+              sections.forEach((sec) => {
+                  const card = sec.querySelector('.panel-card');
+                  const secId = sec.getAttribute('id');
+                  if (card) {
+                      if (secId === currentSectionId) {
+                          card.classList.add('active-card');
+                      } else {
+                          card.classList.remove('active-card');
+                      }
+                  }
+              });
+              navLinks.forEach(link => {
+                  link.classList.remove('active');
+                  if (link.getAttribute('href') === `#${currentSectionId}`) {
+                      link.classList.add('active');
+                  }
+              });
+              pointLights.forEach((light, idx) => {
+                  const config = branchConfigs[idx];
+                  const distanceToBranch = Math.abs(targetCameraY - config.y);
+                  if (distanceToBranch < 6) {
+                      light.intensity = config.y === 38 ? 3.5 : 3.0;
+                  } else {
+                      light.intensity = config.y === 38 ? 2.5 : 2.0;
+                  }
+              });
+          }
+          window.addEventListener('scroll', handleScrollTriggers);
+          handleScrollTriggers();
+          const clock = new THREE.Clock();
+          function animate() {
+              requestAnimationFrame(animate);
+              const elapsedTime = clock.getElapsedTime();
+              treeGroup.rotation.y = elapsedTime * 0.02;
+              const pos = starGeom.attributes.position.array;
+              for (let i = 0; i < starCount; i++) {
+                  pos[i * 3 + 1] += 0.015;
+                  pos[i * 3] += Math.sin(elapsedTime + i) * 0.005;
+                  
+                  if (pos[i * 3 + 1] > trunkHeight) {
+                      pos[i * 3 + 1] = 0;
+                  }
+              }
+              starGeom.attributes.position.needsUpdate = true;
+              currentCameraY += (targetCameraY - currentCameraY) * 0.06;
+              currentAngle += (targetAngle - currentAngle) * 0.06;
+              const radius = 13.5 - (scrollPercent * 2.5);
+              
+              const parallaxX = mouseX * 2.2;
+              const parallaxY = -mouseY * 2.2;
+              const camX = Math.sin(currentAngle) * radius + parallaxX;
+              const camZ = Math.cos(currentAngle) * radius + parallaxY;
+              camera.position.set(camX, currentCameraY, camZ);
+              camera.lookAt(0, currentCameraY + 0.5, 0);
+              branchNodes.forEach((node, idx) => {
+                  const baseEmissive = 1.0 + Math.sin(elapsedTime * 2.5 + idx) * 0.4;
+                  node.material.emissiveIntensity = baseEmissive;
+              });
+              renderer.render(scene, camera);
+          }
+          animate();
+          window.addEventListener('resize', () => {
+              camera.aspect = window.innerWidth / window.innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight);
+              renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          });
+      });
+    </script>
+</body>
+</html>
